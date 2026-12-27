@@ -14,7 +14,8 @@
 {{ end }}
 {{ with .Params.work }}
 <section class="band"><h2>What I work on</h2>
-  <ul class="grid">{{ range . }}<li class="card"><h3>{{ .title }}</h3><p>{{ .text }}</p></li>{{ end }}</ul>
+  {{ if site.Params.pictures }}<ul class="tiles">{{ range . }}<li class="tile">{{ with .id }}{{ partial "picture.html" (dict "id" . "width" 560 "height" 560) }}{{ end }}<div><h3>{{ .title }}</h3><p>{{ .text }}</p></div></li>{{ end }}</ul>
+  {{ else }}<ul class="grid">{{ range . }}<li class="card"><h3>{{ .title }}</h3><p>{{ .text }}</p></li>{{ end }}</ul>{{ end }}
 </section>
 {{ end }}
 {{ with site.Data.projects }}

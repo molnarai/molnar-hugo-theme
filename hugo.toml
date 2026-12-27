@@ -9,6 +9,8 @@
   org = "molnar"      # default organization: slide brand and org-only content (data/orgs/*.yaml)
   math = false        # KaTeX; also settable per page
   chat = false        # chat.molnar.ai widget
+  # backdrop = "rainbow"   # muted concentric bands behind the page
+  pictures = false    # hub: pictures on tiles and cards, from assets/imgs/tiles/<id>.png
   numbered = false    # tutorial: chapter numbers in the navigation
   # notebooks_url = "https://github.com/OWNER/REPO/blob/main/notebooks"   # link `name.ipynb` to the notebook
   home_url = "https://www.molnar.ai/"

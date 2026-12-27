@@ -35,6 +35,13 @@ Run the tests, commit, then tag: `git tag v1.1.0 && git push --tags`. Use a new 
 deploy steps in `.github/workflows/site.yml` are called as `@v1`: move that tag along (`git tag -f v1 && git push -f origin v1`).
 A new major version (v2) would need `/v2` in the module path, so avoid breaking changes.
 
+## Backdrop and pictures
+
+Off unless a site asks for them under `[params]`: `backdrop = "rainbow"` puts muted concentric bands behind the page, and
+`pictures = true` gives the hub's topics, projects and tutorials a picture. The file is found by the entry's `id`:
+`assets/imgs/tiles/<id>.png` (or .jpg, .webp). Any size works, it is cropped and shrunk in the build: topics square, projects and
+tutorials 3:2. Entries without a file show a placeholder.
+
 ## Organizations
 
 An organization sets the brand of slides and which organization-only content is visible. Web pages always look like

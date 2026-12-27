@@ -1,4 +1,5 @@
 <li class="card" data-kind="{{ .kind }}" id="{{ .id }}">
+  {{ if site.Params.pictures }}{{ partial "picture.html" (dict "id" .id "width" 640 "height" 426) }}{{ end }}
   <h3>{{ .title }}</h3>
   {{ with .summary }}<p>{{ . | markdownify }}</p>{{ end }}
   {{ with .todo }}{{ if hugo.IsDevelopment }}<p class="todo">TODO: {{ . }}</p>{{ else }}{{ warnf "TODO in data/projects.yaml, %s: %s" $.id . }}{{ end }}{{ end }}

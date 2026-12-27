@@ -1,0 +1,9 @@
+{{- /* The picture of a tile or card: assets/imgs/tiles/<id>.png (or .jpg, .webp), resized. Until the file exists, a
+       placeholder in the colours of the backdrop; the local preview also names the missing file.
+       (dict "id" "git" "width" 640 "height" 426) */ -}}
+{{- with resources.GetMatch (printf "imgs/tiles/%s.*" .id) -}}
+{{- $p := .Fill (printf "%dx%d webp q82" $.width $.height) -}}
+<img class="picture" src="{{ $p.RelPermalink }}" alt="" width="{{ $.width }}" height="{{ $.height }}" loading="lazy">
+{{- else -}}
+<div class="picture placeholder" aria-hidden="true">{{ if hugo.IsDevelopment }}<span>{{ .id }}.png</span>{{ end }}</div>
+{{- end -}}

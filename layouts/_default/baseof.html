@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="{{ site.Language.LanguageCode | default "en" }}" data-theme="light" data-org="{{ .Param "org" }}">
 <head>{{ partial "head.html" . }}</head>
-<body class="kind-{{ site.Params.kind }}">
+<body class="kind-{{ site.Params.kind }}{{ with site.Params.backdrop }} backdrop-{{ . }}{{ end }}">
 <a href="#main-content" class="skip-link">Skip to main content</a>
 {{ partial "header.html" . }}
 {{ if eq site.Params.kind "tutorial" -}}
