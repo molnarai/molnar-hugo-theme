@@ -14,6 +14,9 @@
   document.querySelectorAll(".reveal .slides section.section").forEach(s => {
     if (![...s.attributes].some(a => a.name.startsWith("data-background"))) s.dataset.backgroundColor = css.getPropertyValue("--brand-section").trim();
   });
+  /* pictures load at once: a slide is placed by its height, which a late picture changes */
+  const pictures = [...document.querySelectorAll(".reveal .slides img")];
+  pictures.forEach(i => { i.loading = "eager"; });
   await window.kmReady;
 
   const given = JSON.parse(document.getElementById("deck-options").textContent), options = {};
@@ -37,19 +40,35 @@
     document.body.classList.toggle("on-dark", !!s && (isDark(s) || (isPicture(s) && !s.hasAttribute("data-full-image"))));
   };
   /* fonts differ between brands: a slide that is a little too tall is shrunk, to 75% at most */
+  const shrink = (s, height, room) => { let z = 1; while (z > 0.75 && height() > room + 2) s.style.zoom = z = +(z - 0.03).toFixed(2); return z; };
   const fit = () => {
     const s = deck.getCurrentSlide(), room = deck.getConfig().height;
     if (!s || s.dataset.fit || deck.isPrintView()) return;
-    s.dataset.fit = "1";
-    for (let z = 1; z > 0.75 && s.getBoundingClientRect().height / deck.getScale() > room + 2;) s.style.zoom = z = +(z - 0.03).toFixed(2);
-    if (s.style.zoom) deck.layout();
+    s.dataset.fit = "1"; s.style.zoom = "";
+    if (shrink(s, () => s.getBoundingClientRect().height / deck.getScale(), room) < 1) deck.layout();
   };
+  pictures.filter(i => !i.complete).forEach(i => i.addEventListener("load", () => {
+    const s = i.closest("section"); delete s.dataset.fit;
+    if (deck.isReady() && s === deck.getCurrentSlide()) { fit(); deck.layout(); }
+  }));
   deck.on("ready", update); deck.on("slidechanged", update);
   deck.on("ready", fit); deck.on("slidechanged", fit);
-  deck.on("pdf-ready", () => document.querySelectorAll(".pdf-page").forEach(page => {
-    const s = page.querySelector("section");
-    if (!isBare(s)) page.append(bar.cloneNode(true)); else page.classList.add("bare");
-  }));
+  /* print: every page gets its own bar, and the slide is fitted and centred above it */
+  deck.on("pdf-ready", () => {
+    const pages = [...document.querySelectorAll(".pdf-page")], one = Math.min(...pages.map(p => p.clientHeight));
+    for (const page of pages) {
+      const s = page.querySelector("section");
+      if (isBare(s)) { page.classList.add("bare"); continue; }
+      const mine = page.appendChild(bar.cloneNode(true)), height = () => s.getBoundingClientRect().height;
+      const left = parseFloat(s.style.left) || 0, width = s.getBoundingClientRect().width;
+      let room = one - mine.offsetHeight, z = shrink(s, height, room);
+      if (height() <= room + 2) page.style.height = one + "px";
+      else { z = 1; s.style.zoom = ""; room = page.clientHeight - mine.offsetHeight; }   /* far too long: stays on several pages */
+      s.style.left = (left + (width - s.getBoundingClientRect().width) / 2) / z + "px";
+      s.style.top = Math.max((room - height()) / 2, 0) / z + "px";
+    }
+  });
+  if (/print-pdf/.test(location.search)) await Promise.all(pictures.map(i => i.decode().catch(() => {})));
   await deck.initialize();
   root.dataset.deck = "ready";
 })();

@@ -18,7 +18,8 @@ const server = createServer((q, r) => {
   let f = join(site, decodeURIComponent(new URL(q.url, "http://x").pathname));
   if (existsSync(f) && statSync(f).isDirectory()) f = join(f, "index.html");
   if (!existsSync(f)) { r.writeHead(404, { "content-type": "text/html" }).end(readFileSync(join(site, "404.html"))); return; }   // as GitHub Pages does
-  r.writeHead(200, { "content-type": types[extname(f)] ?? "application/octet-stream" }).end(readFileSync(f));
+  const answer = () => r.writeHead(200, { "content-type": types[extname(f)] ?? "application/octet-stream" }).end(readFileSync(f));
+  if (q.url.includes("slow")) setTimeout(answer, 1200); else answer();
 });
 await new Promise(ok => server.listen(0, "127.0.0.1", ok));
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -98,7 +99,7 @@ await Promise.all([
     check("page gsu: no GSU branding", await js(`getComputedStyle(document.body).backgroundColor + getComputedStyle(document.querySelector("a")).color`) === bg);
     await open("/assignments/");
     check("assignments: status", await js(`document.querySelector("tbody").innerText`).then(t => /January 20, 2026 at 23:59\s+Posted/.test(t) && /2099 at 17:00\s+Preview/.test(t)));
-    await open("/slides/"); check("deck list", await js(`document.querySelectorAll(".deck-card").length`) === 2); await shot("deck-list");
+    await open("/slides/"); check("deck list", await js(`document.querySelectorAll(".deck-card").length`) === 3); await shot("deck-list");
   }),
   tab("phone", async ({ js, open, shot }) => {
     await open("/features/"); await shot("page-phone");
@@ -146,14 +147,30 @@ await Promise.all([
     await s("Page.addScriptToEvaluateOnNewDocument", { source: `new MutationObserver((_, o) => { if (document.querySelector("link[rel=stylesheet]")) { window.orgAtCss = document.documentElement.dataset.org; o.disconnect(); } }).observe(document, { childList: true, subtree: true });` });
     await s("Page.navigate", { url: base + D + "?org=gsu" }); await until(`window.orgAtCss`); check("org is set before any stylesheet", await js(`window.orgAtCss`) === "gsu");
   }),
-  tab("print", async ({ js, deck, s }) => {
-    await deck(D + "?print-pdf&org=gsu"); await new Promise(ok => setTimeout(ok, 1000));
+  tab("late pictures", async ({ js, deck, shot }) => {
+    const box = `(() => { const s = Reveal.getCurrentSlide().getBoundingClientRect(), bar = document.querySelector("body > .brand-bar").getBoundingClientRect().top; return [s.top, s.bottom, bar].map(Math.round).join(" "); })()`;
+    await deck("/slides/pictures/?org=gsu#/1"); await new Promise(ok => setTimeout(ok, 2000)); await shot("deck-gsu-picture");
+    const [top, bottom, bar] = (await js(box)).split(" ").map(Number);
+    check("late picture: slide stays above the bar", bottom <= bar + 1 && top >= 0, [top, bottom, bar]);
+    check("late picture: slide is centred", Math.abs(top - (bar - bottom)) < 40, [top, bottom, bar]);
+  }),
+  tab("print", async ({ js, deck, s, until }) => {
+    await s("Page.bringToFront"); await deck(D + "?print-pdf&org=gsu"); await until(`document.querySelector(".pdf-page .brand-bar")`, "print layout");
     check("print: pages", await js(`document.querySelectorAll(".pdf-page").length`) === 13, await js(`document.querySelectorAll(".pdf-page").length`));
     check("print: bar on plain pages only", await js(`document.querySelectorAll(".pdf-page .brand-bar").length`) === 10, await js(`document.querySelectorAll(".pdf-page .brand-bar").length`));
     const pdf = await s("Page.printToPDF", { printBackground: true, preferCSSPageSize: true });
+    check("print: a slightly too tall slide stays on one page", await js(`new Set([...document.querySelectorAll(".pdf-page")].map(p => p.clientHeight)).size`) === 1);
     writeFileSync(join(shots, "deck-gsu.pdf"), Buffer.from(pdf.data, "base64"));
   }),
 ]);
+// alone: print view needs drawing, which Chrome pauses in tabs behind others
+await tab("print pictures", async ({ js, deck, s, until }) => {
+  await s("Page.bringToFront"); await deck("/slides/pictures/?print-pdf&org=gsu"); await until(`document.querySelectorAll(".pdf-page .brand-bar").length === 2`, "print layout");
+  check("print: bar is visible after a picture", await js(`[...document.querySelectorAll(".pdf-page")].map(p => { const b = p.querySelector(".brand-bar"); return b ? getComputedStyle(b).visibility : "none"; }).join()`) === "none,visible,visible");
+  const gaps = await js(`[...document.querySelectorAll(".pdf-page:not(.bare)")].map(p => Math.round(p.querySelector(".brand-bar").getBoundingClientRect().top - p.querySelector("section").getBoundingClientRect().bottom)).join()`);
+  check("print: slides end above the bar", gaps !== "" && gaps.split(",").every(g => +g >= -1), gaps);
+  const pdf2 = await s("Page.printToPDF", { printBackground: true, preferCSSPageSize: true }); writeFileSync(join(shots, "deck-pictures.pdf"), Buffer.from(pdf2.data, "base64"));
+});
 ws.close(); proc.kill(); server.close();
 await new Promise(ok => { if (proc.exitCode !== null) ok(); else proc.on("exit", ok); });
 rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

@@ -82,7 +82,7 @@ html, body.deck { height: 100%; margin: 0; overflow: hidden; }
 .brand-logo { width: 24px; height: 24px; background: currentColor; -webkit-mask: url(../imgs/favicon.svg) center / contain no-repeat; mask: url(../imgs/favicon.svg) center / contain no-repeat; }
 .brand-footer { flex: 1; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 /* full-screen pictures and dark slides have no bar: the marks are made for a plain light or dark page */
-.bare .brand-bar { visibility: hidden; }
+body.bare > .brand-bar { visibility: hidden; }
 .reveal.overview ~ .brand-bar { visibility: hidden; }
 @media (max-height: 420px) { :root, html[data-org] { --brand-bar: 0px; } .brand-bar { display: none; } }
 
