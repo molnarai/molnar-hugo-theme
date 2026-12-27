@@ -9,6 +9,10 @@ img, video { max-width: 100%; height: auto; }
 .app-header .site { margin-right: 0; }
 .app-header .segmented { margin-left: auto; }
 .site-nav + .segmented { margin-left: 0; }
+@media (min-width: 60.01rem) { /* a site's own switch stands at the right, with what follows it */
+  .app-header .switch { margin-left: auto; }
+  .app-header .switch ~ .segmented, .app-header .switch ~ .site-nav { margin-left: 0; }
+}
 
 .site-nav { margin-left: auto; }
 .site-nav ul { display: flex; flex-wrap: wrap; gap: .1rem .2rem; margin: 0; padding: 0; list-style: none; }

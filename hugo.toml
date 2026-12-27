@@ -10,6 +10,7 @@
   math = false        # KaTeX; also settable per page
   chat = false        # chat.molnar.ai widget
   numbered = false    # tutorial: chapter numbers in the navigation
+  # notebooks_url = "https://github.com/OWNER/REPO/blob/main/notebooks"   # link `name.ipynb` to the notebook
   home_url = "https://www.molnar.ai/"
   [params.slides]
     width = 960

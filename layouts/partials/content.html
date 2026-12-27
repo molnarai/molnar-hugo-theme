@@ -1,0 +1,7 @@
+{{- /* The page's text. With params.notebooks_url, names of notebooks in code style become links to them:
+       `intro.ipynb` or `notebooks/intro.ipynb` -> <notebooks_url>/intro.ipynb. The Markdown stays as it is. */ -}}
+{{- $html := .Content -}}
+{{- with site.Params.notebooks_url -}}
+  {{- $html = $html | replaceRE `<code>(?:notebooks/)?([A-Za-z0-9_./-]+\.ipynb)</code>` (printf `<a href="%s/$1"><code>notebooks/$1</code></a>` (strings.TrimSuffix "/" .)) -}}
+{{- end -}}
+{{- $html | safeHTML -}}

@@ -17,7 +17,7 @@ const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascrip
 const server = createServer((q, r) => {
   let f = join(site, decodeURIComponent(new URL(q.url, "http://x").pathname));
   if (existsSync(f) && statSync(f).isDirectory()) f = join(f, "index.html");
-  if (!existsSync(f)) { r.writeHead(404).end(); return; }
+  if (!existsSync(f)) { r.writeHead(404, { "content-type": "text/html" }).end(readFileSync(join(site, "404.html"))); return; }   // as GitHub Pages does
   r.writeHead(200, { "content-type": types[extname(f)] ?? "application/octet-stream" }).end(readFileSync(f));
 });
 await new Promise(ok => server.listen(0, "127.0.0.1", ok));
@@ -50,7 +50,7 @@ async function tab(name, fn, size = [1280, 800]) {
   listeners.set(sessionId, m => {
     if (m.method === "Runtime.exceptionThrown") check(`${name}: no script error`, false, m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
     if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") check(`${name}: no console error`, false, m.params.args.map(a => a.description ?? a.value).join(" "));
-    if (m.method === "Network.responseReceived" && m.params.response.status >= 400) check(`${name}: no missing file`, false, m.params.response.url);
+    if (m.method === "Network.responseReceived" && m.params.response.status >= 400 && m.params.type !== "Document") check(`${name}: no missing file`, false, m.params.response.url);
     if (m.method === "Network.requestWillBeSent" && !/^(data|blob|about)/.test(m.params.request.url) && !m.params.request.url.startsWith(base)) check(`${name}: no third-party request`, false, m.params.request.url);
   });
   await Promise.all([s("Page.enable"), s("Runtime.enable"), s("Network.enable")]);
@@ -71,7 +71,14 @@ const heading = `getComputedStyle(document.querySelector(".reveal h1")).color`;
 const mark = `[...document.querySelectorAll("body > .brand-bar .brand-mark > *")].filter(e => getComputedStyle(e).display !== "none").map(e => e.dataset.orgOnly).join()`;
 
 check("site default org", ["features", "slides/shorthands"].every(p => readFileSync(join(work, "gsu", p, "index.html"), "utf8").includes('data-org="gsu"')));
+const features = readFileSync(join(site, "features/index.html"), "utf8");
+check("notebook names are links", ["01-intro", "02-next"].every(n => features.includes(`<a href="https://github.com/OWNER/REPO/blob/main/notebooks/${n}.ipynb"><code>notebooks/${n}.ipynb</code></a>`)));
 await Promise.all([
+  tab("not found", async ({ js, open, shot }) => {
+    await open("/no/such/page/");
+    check("not found: message", await js(`document.querySelector("h1").textContent`) === "Page not found");
+    check("not found: styled below a deep address", await js(`getComputedStyle(document.querySelector(".app-header")).display`) === "flex"); await shot("not-found");
+  }),
   tab("pages", async ({ js, open, shot, until }) => {
     await open("/features/");
     await until(`document.querySelector("pre.mermaid svg")`);

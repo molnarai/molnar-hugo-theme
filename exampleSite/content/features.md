@@ -40,3 +40,7 @@ flowchart LR
 | site | content |
 
 {{< publication "helbing1995social" >}}
+
+## Notebooks
+
+Names in code style lead to the notebook: `notebooks/01-intro.ipynb`, `02-next.ipynb`.

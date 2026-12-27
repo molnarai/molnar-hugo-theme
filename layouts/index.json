@@ -10,6 +10,8 @@
 {{- end -}}
 {{- $pages := slice -}}
 {{- range slice site.Home | append site.RegularPages.ByWeight -}}
-  {{- $pages = $pages | append (dict "url" .RelPermalink "title" .Title "headings" (partial "chat-headings.html" .Fragments.Headings) "markdown" .RawContent) -}}
+  {{- $text := .RawContent -}}
+  {{- with site.Params.notebooks_url }}{{ $text = $text | replaceRE "`(?:notebooks/)?([A-Za-z0-9_./-]+\\.ipynb)`" (printf "[`notebooks/$1`](%s/$1)" (strings.TrimSuffix "/" .)) }}{{ end -}}
+  {{- $pages = $pages | append (dict "url" .RelPermalink "title" .Title "headings" (partial "chat-headings.html" .Fragments.Headings) "markdown" $text) -}}
 {{- end -}}
 {{- dict "version" 1 "title" site.Title "pages" $pages | jsonify -}}

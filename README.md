@@ -21,6 +21,10 @@ _merge = "deep"          # at the top of hugo.toml: take the theme's defaults
   org = "gsu"            # default organization
 ```
 
+With `notebooks_url = "https://github.com/OWNER/REPO/blob/main/notebooks"` under `[params]`, notebook names in code
+style (`intro.ipynb`) become links to the notebook. Do not set `relativeURLs = true`: the page-not-found page would
+look for its styles below the wrong address.
+
 `go.mod` in the site pins the version. `./site update` takes the newest release, `./site update v1.2.0` a specific one.
 A course can keep its version for a whole term. With this folder next to the site's folder, `./site serve` uses it
 directly, so a change here is visible at once.

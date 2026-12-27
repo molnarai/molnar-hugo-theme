@@ -12,6 +12,7 @@ buildFuture = true
 [params]
   kind = "course"
   math = true
+  notebooks_url = "https://github.com/OWNER/REPO/blob/main/notebooks"
   description = "Every feature of the shared molnar.ai theme."
 
 [[menus.main]]
