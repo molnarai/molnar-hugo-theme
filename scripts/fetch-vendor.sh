@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Download the third-party libraries at pinned versions into static/vendor/.
+# Download the third-party libraries at pinned versions into static/lib/ (Go leaves folders named "vendor" out of modules).
 # Change a version here, run this, rebuild the example site, then commit the result.
 set -euo pipefail
 REVEAL=5.2.1; KATEX=0.16.47; MERMAID=11.17.2; SYNCOPATE=6.0.0
-root="$(cd "$(dirname "$0")/.." && pwd)"; out="$root/static/vendor"
+root="$(cd "$(dirname "$0")/.." && pwd)"; out="$root/static/lib"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 get() { # package version folder
   mkdir -p "$tmp/$3"

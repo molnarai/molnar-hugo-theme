@@ -38,6 +38,10 @@ const send = (method, params = {}, sessionId) => new Promise((ok, no) => { waiti
 const failures = []; let passed = 0;
 const check = (name, ok, got = "") => { if (ok) passed++; else { failures.push(name); console.log("FAIL", name, String(got).slice(0, 300)); } };
 
+// Go drops folders named "vendor" from modules, so such files would be missing on every site that loads the theme from GitHub
+const dropped = execFileSync("git", ["-C", root, "ls-files"], { encoding: "utf8" }).split("\n").filter(f => /(^|\/)vendor\//.test(f));
+check("no folder named vendor", dropped.length === 0, dropped[0]);
+
 async function tab(name, fn, size = [1280, 800]) {
   const { browserContextId } = await send("Target.createBrowserContext");
   const { targetId } = await send("Target.createTarget", { url: "about:blank", browserContextId });

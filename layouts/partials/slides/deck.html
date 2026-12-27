@@ -11,15 +11,15 @@
 <link rel="canonical" href="{{ .Permalink }}">
 {{ partial "org-init.html" (dict "page" . "slides" true) }}
 <link rel="icon" href="{{ "imgs/favicon.svg" | relURL }}">
-<link rel="stylesheet" href="{{ "vendor/reveal/reset.css" | relURL }}">
-<link rel="stylesheet" href="{{ "vendor/reveal/reveal.css" | relURL }}">
+<link rel="stylesheet" href="{{ "lib/reveal/reset.css" | relURL }}">
+<link rel="stylesheet" href="{{ "lib/reveal/reveal.css" | relURL }}">
 {{- $files := slice "fonts" "km-tokens" "slides" "slide-shorthands" -}}
 {{- range $id, $_ := site.Data.orgs }}{{ if resources.Get (printf "css/orgs/%s.css" $id) }}{{ $files = $files | append (printf "orgs/%s" $id) }}{{ end }}{{ end }}
 {{ partial "css.html" (dict "name" "slides" "files" $files) }}
 {{ with $opt.body_size }}<style>:root { --r-body-font-size: {{ . | safeCSS }}; --r-body-line-height: 1.6; }</style>{{ end }}
 {{ partial "math-mermaid.html" . }}
-<script defer src="{{ "vendor/reveal/reveal.js" | relURL }}"></script>
-{{ range slice "notes" "zoom" "search" }}<script defer src="{{ printf "vendor/reveal/plugin/%s/%s.js" . . | relURL }}"></script>{{ end }}
+<script defer src="{{ "lib/reveal/reveal.js" | relURL }}"></script>
+{{ range slice "notes" "zoom" "search" }}<script defer src="{{ printf "lib/reveal/plugin/%s/%s.js" . . | relURL }}"></script>{{ end }}
 {{ partial "js.html" "km" }}
 {{ partial "js.html" "slides" }}
 {{ if hugo.IsProduction }}{{ with site.Config.Services.GoogleAnalytics.ID }}{{ template "_internal/google_analytics.html" $ }}{{ end }}{{ end }}
