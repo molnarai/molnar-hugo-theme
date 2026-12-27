@@ -1,0 +1,10 @@
+{{ define "main" }}
+{{ if eq site.Params.kind "tutorial" }}{{ .Content }}{{ else }}
+{{ partial "breadcrumbs.html" . }}
+<h1>{{ .Title }}</h1>
+{{ if not .Date.IsZero }}<p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time></p>{{ end }}
+{{ .Content }}
+{{ partial "tags.html" . }}
+{{ partial "related.html" . }}
+{{ end }}
+{{ end }}

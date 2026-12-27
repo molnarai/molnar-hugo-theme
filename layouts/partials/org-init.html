@@ -1,0 +1,31 @@
+{{- /* Selects the organization before first paint. Order: ?org= (remembered for this browser tab),
+       the remembered choice, the page's `org`, the site's `org`. ?org=none forgets the choice;
+       an unknown value is ignored. This is presentation, not access control. */ -}}
+{{- $ids := slice -}}{{- $light := slice -}}
+{{- range $id, $o := site.Data.orgs -}}
+  {{- $ids = $ids | append $id -}}
+  {{- if $o.light_only }}{{ $light = $light | append $id }}{{ end -}}
+{{- end -}}
+{{- $default := .page.Param "org" -}}
+{{- if not (in $ids $default) }}{{ errorf "unknown org %q in %s: add data/orgs/%s.yaml" $default .page.Path $default }}{{ end -}}
+<script>
+(function () {
+  var known = {{ $ids }}, light = {{ $light }}, slides = {{ .slides | default false }};
+  var root = document.documentElement, query = new URLSearchParams(location.search), asked = query.get("org"), stored = null, theme = query.get("theme");
+  try {
+    if (asked === "none") sessionStorage.removeItem("org");
+    else if (known.indexOf(asked) >= 0) sessionStorage.setItem("org", asked);
+    stored = sessionStorage.getItem("org");
+    theme = theme || localStorage.getItem("km-theme");
+  } catch (e) { stored = known.indexOf(asked) >= 0 ? asked : null; }
+  var org = known.indexOf(stored) >= 0 ? stored : {{ $default }};
+  root.dataset.org = org;
+  if (slides && light.indexOf(org) >= 0) theme = "light";
+  if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+})();
+</script>
+<style>
+{{- range $ids }}
+html[data-org="{{ . }}"] [data-org-not="{{ . }}"], html:not([data-org="{{ . }}"]) [data-org-only="{{ . }}"] { display: none !important; }
+{{- end }}
+</style>

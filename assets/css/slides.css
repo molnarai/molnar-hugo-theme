@@ -1,0 +1,96 @@
+/* reveal.js theme. Structure only: every colour and font is a token, which css/orgs/<id>.css may override. */
+:root {
+  --brand-bar: 52px;
+  --brand-section: var(--km-surface);      /* background of section dividers */
+  --brand-on-section: var(--km-text);
+  --brand-mark: var(--km-highlight);       /* emphasis: kickers, .sub, .term */
+  --brand-display-font: 'Syncopate', sans-serif;   /* title and divider slides */
+  --brand-display-scale: .72;              /* Syncopate is wide */
+  --brand-heading-font: var(--r-main-font);
+  --brand-rule: var(--km-accent);
+  --r-background-color: var(--km-page);
+  --r-main-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --r-main-font-size: 28px;
+  --r-body-font-size: 1em;                 /* params.slides.body_size, e.g. "20px" */
+  --r-main-color: var(--km-text);
+  --r-heading-font: var(--brand-heading-font);
+  --r-heading-color: var(--km-highlight);
+  --r-code-font: var(--km-mono);
+  --r-link-color: var(--km-highlight);
+  --r-link-color-hover: var(--km-accent);
+  --r-selection-background-color: var(--km-accent);
+}
+html, body.deck { height: 100%; margin: 0; overflow: hidden; }
+.reveal-viewport { background-color: var(--r-background-color); }
+.reveal { color: var(--r-main-color); font: 400 var(--r-main-font-size)/1.3 var(--r-main-font); }
+.reveal ::selection { background: var(--r-selection-background-color); color: #fff; }
+.reveal .slides { text-align: left; }
+.reveal .slides section { box-sizing: border-box; padding: 20px 50px; text-align: left; line-height: 1.3; }
+.reveal .slides section.stack { padding: 0; }
+.reveal .slides section.title { text-align: center; }
+
+.reveal :is(h1, h2, h3, h4) { margin: 0 0 12px; color: var(--r-heading-color); font-family: var(--r-heading-font); font-weight: 700; line-height: 1.2; overflow-wrap: break-word; text-wrap: balance; }
+.reveal h1 { font-size: 2.2em; }
+.reveal h2 { font-size: 1.5em; }
+.reveal h3 { font-size: 1.2em; }
+.reveal h4 { font-size: 1em; }
+.reveal .slides section:is(.title, .section) h1 { font-family: var(--brand-display-font); font-size: calc(2.2em * var(--brand-display-scale)); }
+.reveal p { margin: 10px 0; font-size: var(--r-body-font-size); line-height: var(--r-body-line-height, 1.3); }
+.reveal li p { font-size: 1em; }
+.reveal li { margin-bottom: .2em; font-size: var(--r-body-font-size); line-height: var(--r-body-line-height, 1.3); }
+.reveal :is(ul, ol) { margin: 0 0 0 1em; padding-left: 0; }
+.reveal ul { list-style: disc; } .reveal ol { list-style: decimal; }
+.reveal :is(ul, ol) :is(ul, ol) { margin-left: 1em; }
+.reveal :is(strong, b) { font-weight: 700; } .reveal :is(em, i) { font-style: italic; }
+.reveal .katex { font-size: 1.1em; }
+.reveal .katex-display { font-size: var(--r-body-font-size); }
+.reveal a { color: var(--r-link-color); }
+.reveal a:hover { color: var(--r-link-color-hover); }
+.reveal :is(img, video, iframe) { max-width: 95%; max-height: 95%; }
+.reveal img { margin: 20px 0; }
+.reveal figure img { margin: 0; }
+.reveal figcaption { color: var(--km-text-muted); font-size: 14px; }
+.reveal table { margin: 10px auto; border-collapse: collapse; font-size: .75em; }
+.reveal :is(th, td) { padding: .3em .6em; border: 1px solid var(--km-border); text-align: left; vertical-align: top; }
+.reveal th { background: var(--km-surface); font-weight: 700; }
+.reveal blockquote { width: 85%; margin: 10px auto; padding: 10px 16px; border-left: 4px solid var(--brand-rule); background: var(--km-surface); font-size: .9em; font-style: italic; }
+.reveal pre { width: 100%; margin: 10px 0; padding: 0; overflow: auto; border: 1px solid var(--km-border); border-radius: var(--km-radius); background: var(--km-card); color: var(--km-text); font: .5em/1.5 var(--r-code-font); text-align: left; tab-size: 4; }
+.reveal pre code { display: block; max-height: 600px; padding: 10px; overflow: auto; }
+.reveal code { font-family: var(--r-code-font); }
+.reveal pre.mermaid { border: 0; background-color: transparent; font-size: 16px; }
+.reveal pre.mermaid svg { max-height: 480px; }
+/* labels are measured outside the deck, so the deck's text sizes must not reach them */
+.reveal .mermaid :is(p, span, div, li) { margin: 0; font-size: inherit; line-height: 1.5; }
+
+/* the slide number stands in the brand bar */
+.reveal .progress { height: 3px; color: var(--brand-rule); }
+.reveal .slide-number { left: auto; right: 12px; bottom: calc(10px - var(--brand-bar)); z-index: 41; background: none; color: var(--km-text-muted); font: 14px/1.4 var(--r-main-font); }
+.reveal .slide-number a { color: inherit; }
+.on-dark .slide-number, .on-dark .controls { color: #fff; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .7)); }
+.reveal .controls { right: 12px; color: var(--r-heading-color); transform: scale(.8); transform-origin: bottom right; }
+
+.deck-back { position: absolute; top: 12px; left: 16px; z-index: 60; padding: 4px 10px; border-radius: var(--km-radius); background: var(--km-surface); font-size: 14px; text-decoration: none; opacity: 0; transition: opacity .25s; }
+.deck-back:is(:hover, :focus-visible) { opacity: 1; }
+
+/* the bar keeps its own space below the slides; backgrounds still fill the screen */
+.deck .reveal { height: calc(100% - var(--brand-bar)); overflow: visible; }
+.deck .reveal > .backgrounds { height: calc(100% + var(--brand-bar)); }
+.brand-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; gap: 1.5rem; box-sizing: border-box; height: var(--brand-bar); padding: 0 80px 0 20px; border-top: 1px solid var(--km-border); background: var(--km-page); color: var(--km-text-muted); font: 14px/1.4 var(--r-main-font); }
+.brand-mark { display: flex; flex: none; }
+.brand-mark img { display: block; width: auto; height: 54px; }
+.brand-mark .wordmark { display: flex; align-items: center; gap: 8px; font: 700 13px/1 'Syncopate', sans-serif; text-transform: lowercase; }
+.brand-logo { width: 24px; height: 24px; background: currentColor; -webkit-mask: url(../imgs/favicon.svg) center / contain no-repeat; mask: url(../imgs/favicon.svg) center / contain no-repeat; }
+.brand-footer { flex: 1; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+/* full-screen pictures and dark slides have no bar: the marks are made for a plain light or dark page */
+.bare .brand-bar { visibility: hidden; }
+.reveal.overview ~ .brand-bar { visibility: hidden; }
+@media (max-height: 420px) { :root, html[data-org] { --brand-bar: 0px; } .brand-bar { display: none; } }
+
+/* ?print-pdf: js/slides.js puts a copy of the bar on every page that shows it */
+html.reveal-print, html.reveal-print body.deck { height: auto; overflow: visible; }
+html.reveal-print .deck .reveal, html.reveal-print .deck .reveal > .backgrounds { height: auto; }
+html.reveal-print body > .brand-bar, html.reveal-print .deck-back { display: none; }
+html.reveal-print .pdf-page { overflow: hidden; }
+html.reveal-print body.deck .reveal .slides section:not(.stack) { padding: 20px 50px !important; box-sizing: border-box !important; }
+html.reveal-print .pdf-page .slide-number-pdf { right: 12px; bottom: 14px; left: auto; z-index: 41; width: auto; color: var(--km-text-muted); font: 14px/1.4 var(--r-main-font); }
+@media print { .deck-back, .reveal .controls { display: none !important; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }

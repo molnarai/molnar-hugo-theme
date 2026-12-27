@@ -1,0 +1,5 @@
+{{ define "main" }}
+<h1>{{ .Title }}</h1>
+{{ .Content }}
+<ul class="grid">{{ range site.Data.modules }}<li class="card"><h3><a href="{{ .url }}">{{ .title }}</a></h3><p>{{ .summary }}</p>{{ with .topics }}<ul class="tags">{{ range . }}<li><span>{{ . }}</span></li>{{ end }}</ul>{{ end }}</li>{{ end }}</ul>
+{{ end }}

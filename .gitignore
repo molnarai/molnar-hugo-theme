@@ -1,0 +1,8 @@
+# hugo
+public/
+resources/
+.hugo_build.lock
+.DS_Store
+__pycache__/
+test/screenshots/
+__pycache__/

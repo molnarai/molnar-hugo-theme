@@ -1,0 +1,14 @@
+{{- /* Front matter `related: {modules: [], projects: [], courses: []}`; ids from data/*.yaml */ -}}
+{{- with .Params.related -}}
+{{- $out := slice -}}
+{{- range $kind, $ids := . -}}
+  {{- range $id := $ids -}}
+    {{- $hit := false -}}
+    {{- range index site.Data $kind -}}{{- if eq .id $id }}{{ $hit = . }}{{ end -}}{{- end -}}
+    {{- if and $hit (or $hit.url (index ($hit.links | default dict) "repo")) -}}
+      {{- $out = $out | append (dict "title" $hit.title "url" ($hit.url | default $hit.links.repo)) -}}
+    {{- else }}{{ warnf "related %s %q in %s has no entry with a link in data/%s.yaml" $kind $id $.Path $kind }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- with $out }}<aside class="related"><h2>Related</h2><ul>{{ range . }}<li><a href="{{ .url }}">{{ .title }}</a></li>{{ end }}</ul></aside>{{ end -}}
+{{- end -}}

@@ -1,0 +1,12 @@
+{{ define "main" }}
+{{ partial "breadcrumbs.html" . }}
+<h1>{{ .Title }}</h1>
+{{ .Content }}
+{{ with .Pages }}
+<h2>Milestones</h2>
+<table>
+  <thead><tr><th scope="col">Title</th><th scope="col">Description</th><th scope="col">Due</th><th scope="col">Grade</th></tr></thead>
+  <tbody>{{ range .ByWeight }}<tr><td><a href="{{ .RelPermalink }}">{{ .Title }}</a></td><td>{{ .Params.description }}</td><td>{{ .Params.submission }}</td><td>{{ with .Params.percent }}{{ . }}%{{ end }}</td></tr>{{ end }}</tbody>
+</table>
+{{ end }}
+{{ end }}

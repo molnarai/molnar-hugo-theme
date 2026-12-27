@@ -1,0 +1,42 @@
+---
+title: Page features
+---
+## Organization blocks
+
+{{< org "gsu" >}}
+GSU-ONLY: run this on **ARC**.
+{{< /org >}}
+
+{{< not-org "gsu" >}}
+NOT-GSU: run this on *any* Linux computer.
+{{< /not-org >}}
+
+Try [`?org=gsu`](?org=gsu), [`?org=molnar`](?org=molnar) and [`?org=none`](?org=none). Inline: {{< org-inline "gsu" >}}INLINE-GSU{{< /org-inline >}}.
+
+## Math and code
+
+Inline $e^{i\pi} = -1$ and
+
+$$\int_0^1 x^2\,dx = \tfrac{1}{3}$$
+
+```python
+def area(radius: float) -> float:
+    """Area of a circle"""
+    return 3.14159 * radius ** 2
+```
+
+## Diagram
+
+```mermaid
+flowchart LR
+  A[Shared theme] --> B[Hub] & C[Classes] & D[Tutorials]
+```
+
+## Table and publication
+
+| Repo | Holds |
+|---|---|
+| theme | layouts, slides, brands |
+| site | content |
+
+{{< publication "helbing1995social" >}}

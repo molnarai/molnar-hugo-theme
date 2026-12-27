@@ -1,0 +1,6 @@
+{{- /* One fingerprinted bundle. (dict "name" "site" "files" (slice "km" "site")) */ -}}
+{{- $r := slice -}}
+{{- range .files }}{{ with resources.Get (printf "css/%s.css" .) }}{{ $r = $r | append . }}{{ else }}{{ errorf "missing assets/css/%s.css" . }}{{ end }}{{ end -}}
+{{- with $r | resources.Concat (printf "css/%s.bundle.css" .name) | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{- end -}}

@@ -1,0 +1,10 @@
+{{- /* Attributes for the current slide: {{< slide class="section" background-color="#003478" >}}
+       content-image="/x.png" shows a whole image; org="gsu" / not-org="gsu" limit the slide to an organization;
+       every other name becomes data-<name> (see the reveal.js documentation). */ -}}
+{{- if .IsNamedParams -}}
+{{- range $k, $v := .Params -}}
+  {{- if in (slice "org" "not-org") (string $k) }}{{ partial "check-org.html" (dict "org" $v "where" $.Position) }}{{ end -}}
+  {{- if in (slice "content" "template") (string $k) }}{{ errorf "slide: %q is not supported, at %s" $k $.Position }}{{ end -}}
+{{- end -}}
+{{- printf "[[km-slide:%s]]" (.Params | jsonify | base64Encode) | safeHTML -}}
+{{- end -}}

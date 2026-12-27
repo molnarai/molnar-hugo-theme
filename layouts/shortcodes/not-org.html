@@ -1,0 +1,5 @@
+{{- /* {{< not-org "gsu" >}} Markdown {{< /not-org >}} */ -}}
+{{- partial "check-org.html" (dict "org" (.Get 0) "where" .Position) -}}
+<div class="org-not" data-org-not="{{ .Get 0 }}">
+{{ .Page.RenderString (dict "display" "block") .Inner }}
+</div>

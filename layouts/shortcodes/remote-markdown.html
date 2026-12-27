@@ -1,0 +1,4 @@
+{{- $url := .Get "url" -}}
+{{- with resources.GetRemote $url -}}
+  {{- with .Err }}{{ errorf "remote-markdown %s: %s" $url . }}{{ else }}{{ .Content | $.Page.RenderString (dict "display" "block") }}{{ end -}}
+{{- else }}{{ errorf "remote-markdown: %s not found" $url }}{{ end -}}

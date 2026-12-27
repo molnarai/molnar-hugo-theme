@@ -1,0 +1,14 @@
+{{ define "main" }}
+{{ partial "breadcrumbs.html" . }}
+<h1>{{ .Title }}</h1>
+{{ .Content }}
+<div class="deck-grid">
+  {{ range .RegularPagesRecursive.ByWeight }}
+  <a href="{{ .RelPermalink }}" class="deck-card">
+    {{ with .Params.thumbnail }}<img src="{{ . | relURL }}" alt="" loading="lazy">{{ else }}<span class="deck-thumb" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>{{ end }}
+    <span class="deck-title">{{ .Title }}</span>
+    {{ with .Description }}<span class="deck-desc">{{ . }}</span>{{ end }}
+  </a>
+  {{ end }}
+</div>
+{{ end }}

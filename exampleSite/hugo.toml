@@ -1,0 +1,28 @@
+_merge = "deep"          # take the defaults of the theme
+baseURL = "https://example.org/"
+title = "Theme demo"
+languageCode = "en"
+buildFuture = true
+
+[module]
+  replacements = "github.com/molnarai/molnar-hugo-theme -> ../.."
+  [[module.imports]]
+    path = "github.com/molnarai/molnar-hugo-theme"
+
+[params]
+  kind = "course"
+  math = true
+  description = "Every feature of the shared molnar.ai theme."
+
+[[menus.main]]
+  name = "Pages"
+  pageRef = "/features"
+  weight = 1
+[[menus.main]]
+  name = "Slides"
+  pageRef = "/slides"
+  weight = 2
+[[menus.main]]
+  name = "Assignments"
+  pageRef = "/assignments"
+  weight = 3

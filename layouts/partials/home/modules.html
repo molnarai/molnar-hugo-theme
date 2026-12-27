@@ -1,0 +1,3 @@
+<h1>{{ .Title }}</h1>
+{{ .Content }}
+{{ partial "cards.html" (dict "pages" .Sections.ByTitle) }}

@@ -1,0 +1,2 @@
+{{- /* Fails the build on a misspelled organization. (dict "org" "gsu" "where" .Position) */ -}}
+{{- if not (index site.Data.orgs .org) -}}{{- errorf "unknown org %q at %s: add data/orgs/%s.yaml" .org .where .org -}}{{- end -}}

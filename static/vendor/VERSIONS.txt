@@ -1,0 +1,4 @@
+reveal.js 5.2.1
+katex 0.16.47
+mermaid 11.17.2
+@fontsource/syncopate 6.0.0

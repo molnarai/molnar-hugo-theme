@@ -1,0 +1,11 @@
+{{- /* Loaded only on pages that need them; local copies, pinned in scripts/fetch-vendor.sh.
+       Mermaid is also needed for diagrams written as HTML inside Markdown. */ -}}
+{{- $content := .Content -}}
+{{- if .Param "math" -}}
+<link rel="stylesheet" href="{{ "vendor/katex/katex.min.css" | relURL }}">
+<script defer src="{{ "vendor/katex/katex.min.js" | relURL }}"></script>
+<script defer src="{{ "vendor/katex/auto-render.min.js" | relURL }}"></script>
+{{- end }}
+{{- if or (.Store.Get "hasMermaid") (findRE `class="?mermaid` $content 1) }}
+<script defer src="{{ "vendor/mermaid/mermaid.min.js" | relURL }}"></script>
+{{- end -}}

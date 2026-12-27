@@ -1,0 +1,7 @@
+{{ define "main" }}
+<div class="wiki">
+  <nav aria-label="Wiki"><input type="search" placeholder="Filter" aria-label="Filter pages" oninput="for (const li of this.nextElementSibling.children) li.hidden = !li.textContent.toLowerCase().includes(this.value.toLowerCase())">
+    <ul>{{ range (where site.RegularPages "Section" "wiki").ByTitle }}<li><a href="{{ .RelPermalink }}"{{ if eq . $ }} aria-current="page"{{ end }}>{{ .Title }}</a></li>{{ end }}</ul></nav>
+  <div><h1>{{ .Title }}</h1>{{ .Content }}</div>
+</div>
+{{ end }}

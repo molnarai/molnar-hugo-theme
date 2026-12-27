@@ -1,0 +1,38 @@
+{{- /* Splits the rendered page into <section>s. Shortcodes leave marks behind:
+       [[km-slide:BASE64-JSON]]  attributes for the slide it stands in  (slide)
+       [[km-stack]] [[/km-stack]]  a vertical stack                     (section)
+     HTML comments go first, so slides that are commented out disappear, and empty slides are dropped. */ -}}
+{{- $content := replaceRE `(?s)<!--.*?-->` "" .Content -}}
+{{- range split (replaceRE `<hr\s*/?>` "<hr>" $content) "<hr>" -}}
+  {{- $html := . -}}
+  {{- $open := in $html "[[km-stack]]" -}}
+  {{- $close := in $html "[[/km-stack]]" -}}
+  {{- $html = replaceRE `(<p>)?\[\[/?km-stack\]\](</p>)?` "" $html -}}
+  {{- $attrs := "" -}}
+  {{- range findRESubmatch `\[\[km-slide:([A-Za-z0-9+/=]*)\]\]` $html 1 -}}
+    {{- range $k, $v := index . 1 | base64Decode | transform.Unmarshal (dict "format" "json") -}}
+      {{- $name := $k -}}
+      {{- if eq $k "content-image" -}}
+        {{- $attrs = printf `%s data-background-image="%s" data-background-size="contain" data-full-image` $attrs ($v | relURL | htmlEscape) -}}
+      {{- else if eq $k "org" -}}
+        {{- $attrs = printf `%s data-org-only="%s"` $attrs $v -}}
+      {{- else if eq $k "not-org" -}}
+        {{- $attrs = printf `%s data-org-not="%s"` $attrs $v -}}
+      {{- else -}}
+        {{- if not (in (slice "id" "class") $k) }}{{ $name = printf "data-%s" $k }}{{ end -}}
+        {{- if in (slice "background-image" "background-video") $k }}{{ $v = $v | relURL }}{{ end -}}
+        {{- $attrs = printf `%s %s="%s"` $attrs $name ($v | string | htmlEscape) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $html = replaceRE `\[\[km-slide:[A-Za-z0-9+/=]*\]\]` "" $html -}}
+  {{- if $open }}
+<section data-stack>{{ end }}
+{{- if or $attrs (strings.TrimSpace $html) }}
+<section{{ $attrs | safeHTMLAttr }}>
+{{ $html | safeHTML }}
+</section>
+  {{- end }}
+  {{- if $close }}
+</section>{{ end -}}
+{{- end -}}

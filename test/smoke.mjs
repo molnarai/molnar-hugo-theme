@@ -1,0 +1,148 @@
+// Browser test of the example site: node test/smoke.mjs   (Node 22+, Chrome; writes test/screenshots/)
+import { execFileSync, spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const work = mkdtempSync(join(tmpdir(), "theme-test-")), site = join(work, "site"), shots = join(root, "test/screenshots");
+mkdirSync(shots, { recursive: true });
+execFileSync("hugo", ["--source", join(root, "exampleSite"), "--destination", site, "--baseURL", "/", "--panicOnWarning"], { stdio: "inherit" });
+
+// a site-wide default organization (params.org), as a class site sets it
+execFileSync("hugo", ["--source", join(root, "exampleSite"), "--destination", join(work, "gsu"), "--quiet"], { env: { ...process.env, HUGO_PARAMS_ORG: "gsu" }, stdio: "inherit" });
+const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };
+const server = createServer((q, r) => {
+  let f = join(site, decodeURIComponent(new URL(q.url, "http://x").pathname));
+  if (existsSync(f) && statSync(f).isDirectory()) f = join(f, "index.html");
+  if (!existsSync(f)) { r.writeHead(404).end(); return; }
+  r.writeHead(200, { "content-type": types[extname(f)] ?? "application/octet-stream" }).end(readFileSync(f));
+});
+await new Promise(ok => server.listen(0, "127.0.0.1", ok));
+const base = `http://127.0.0.1:${server.address().port}`;
+
+const chrome = process.env.CHROME ?? ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(existsSync);
+const proc = spawn(chrome, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${join(work, "profile")}`, "--no-first-run", "--hide-scrollbars", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+const wsUrl = await new Promise(ok => { let s = ""; proc.stderr.on("data", d => { s += d; const m = s.match(/ws:\/\/\S+/); if (m) ok(m[0]); }); });
+const ws = new WebSocket(wsUrl); await new Promise(ok => (ws.onopen = ok));
+let id = 0; const waiting = new Map(), listeners = new Map();
+ws.onmessage = e => {
+  const m = JSON.parse(e.data);
+  if (m.id) { const [ok, no] = waiting.get(m.id); waiting.delete(m.id); m.error ? no(new Error(m.error.message)) : ok(m.result); }
+  else listeners.get(m.sessionId)?.(m);
+};
+const send = (method, params = {}, sessionId) => new Promise((ok, no) => { waiting.set(++id, [ok, no]); ws.send(JSON.stringify({ id, method, params, sessionId })); });
+
+const failures = []; let passed = 0;
+const check = (name, ok, got = "") => { if (ok) passed++; else { failures.push(name); console.log("FAIL", name, String(got).slice(0, 300)); } };
+
+async function tab(name, fn, size = [1280, 800]) {
+  const { browserContextId } = await send("Target.createBrowserContext");
+  const { targetId } = await send("Target.createTarget", { url: "about:blank", browserContextId });
+  const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
+  const s = (m, p) => send(m, p, sessionId);
+  listeners.set(sessionId, m => {
+    if (m.method === "Runtime.exceptionThrown") check(`${name}: no script error`, false, m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+    if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") check(`${name}: no console error`, false, m.params.args.map(a => a.description ?? a.value).join(" "));
+    if (m.method === "Network.responseReceived" && m.params.response.status >= 400) check(`${name}: no missing file`, false, m.params.response.url);
+    if (m.method === "Network.requestWillBeSent" && !/^(data|blob|about)/.test(m.params.request.url) && !m.params.request.url.startsWith(base)) check(`${name}: no third-party request`, false, m.params.request.url);
+  });
+  await Promise.all([s("Page.enable"), s("Runtime.enable"), s("Network.enable")]);
+  await s("Emulation.setDeviceMetricsOverride", { width: size[0], height: size[1], deviceScaleFactor: 1, mobile: false });
+  const js = async e => { const r = await s("Runtime.evaluate", { expression: e, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return r.result.value; };
+  const until = async (e, what = e) => { for (let i = 0; i < 100; i++) { if (await js(e)) return; await new Promise(ok => setTimeout(ok, 100)); } throw new Error("timeout: " + what); };
+  const open = async path => { await s("Page.navigate", { url: base + path }); await until(`location.href.startsWith(${JSON.stringify(base + path.split("#")[0])}) && document.readyState === "complete"`); };
+  const deck = async path => { await open(path); await until(`document.documentElement.dataset.deck === "ready"`); };
+  const shot = async n => writeFileSync(join(shots, n + ".png"), Buffer.from((await s("Page.captureScreenshot", { format: "png" })).data, "base64"));
+  try { await fn({ js, open, deck, shot, until, s }); } catch (e) { check(`${name}: runs`, false, e.message); }
+  listeners.delete(sessionId); await send("Target.disposeBrowserContext", { browserContextId });
+}
+
+const D = "/slides/shorthands/";
+const org = `document.documentElement.dataset.org`;
+const seen = t => `[...document.querySelectorAll("p,h2")].some(e => e.textContent.includes("${t}") && getComputedStyle(e).display !== "none" && !e.closest("[data-org-only],[data-org-not]")?.matches("[style*=none]") && (e.closest("[data-org-only],[data-org-not]") ? getComputedStyle(e.closest("[data-org-only],[data-org-not]")).display !== "none" : true))`;
+const heading = `getComputedStyle(document.querySelector(".reveal h1")).color`;
+const mark = `[...document.querySelectorAll("body > .brand-bar .brand-mark > *")].filter(e => getComputedStyle(e).display !== "none").map(e => e.dataset.orgOnly).join()`;
+
+check("site default org", ["features", "slides/shorthands"].every(p => readFileSync(join(work, "gsu", p, "index.html"), "utf8").includes('data-org="gsu"')));
+await Promise.all([
+  tab("pages", async ({ js, open, shot, until }) => {
+    await open("/features/");
+    await until(`document.querySelector("pre.mermaid svg")`);
+    check("page: default org is molnar", await js(org) === "molnar");
+    check("page: not-org block shown", await js(seen("NOT-GSU"))); check("page: org block hidden", !await js(seen("GSU-ONLY")));
+    check("page: math rendered", await js(`document.querySelectorAll(".katex").length >= 2 && !document.querySelector(".katex-error")`));
+    check("page: code highlighted", await js(`!!document.querySelector(".chroma .k")`));
+    const bg = await js(`getComputedStyle(document.body).backgroundColor + getComputedStyle(document.querySelector("a")).color`);
+    await shot("page-light");
+    await js(`document.querySelector("[data-theme-choice=dark]").click()`); await new Promise(ok => setTimeout(ok, 700)); await shot("page-dark");
+    check("page: dark theme", await js(`getComputedStyle(document.body).backgroundColor`) === "rgb(0, 0, 0)");
+    await js(`document.querySelector("[data-theme-choice=light]").click()`);
+    await open("/features/?org=gsu");
+    check("page gsu: org block shown", await js(seen("GSU-ONLY"))); check("page gsu: not-org hidden", !await js(seen("NOT-GSU")));
+    check("page gsu: no GSU branding", await js(`getComputedStyle(document.body).backgroundColor + getComputedStyle(document.querySelector("a")).color`) === bg);
+    await open("/assignments/");
+    check("assignments: status", await js(`document.querySelector("tbody").innerText`).then(t => /January 20, 2026 at 23:59\s+Posted/.test(t) && /2099 at 17:00\s+Preview/.test(t)));
+    await open("/slides/"); check("deck list", await js(`document.querySelectorAll(".deck-card").length`) === 2); await shot("deck-list");
+  }),
+  tab("phone", async ({ js, open, shot }) => {
+    await open("/features/"); await shot("page-phone");
+    check("phone: no sideways scrolling", await js(`document.documentElement.scrollWidth <= innerWidth`), await js(`document.documentElement.scrollWidth`));
+  }, [390, 800]),
+  tab("deck molnar", async ({ js, deck, shot, until }) => {
+    await deck(D);
+    check("deck: molnar mark", await js(mark) === "molnar", await js(mark));
+    check("deck: footer", await js(`document.querySelector(".brand-footer").textContent`) === "Shorthands | Péter Molnár");
+    check("deck: other org's slide removed", !await js(`document.body.textContent.includes("ORG-SLIDE")`));
+    check("deck: stack", await js(`document.querySelectorAll(".slides > section.stack > section").length`) === 2);
+    check("deck: slide count", await js(`document.querySelectorAll(".slides > section").length`) === 11, await js(`document.querySelectorAll(".slides > section").length`));
+    check("deck: notes", await js(`document.querySelector("aside.notes strong")?.textContent`) === "S");
+    check("deck: fragment", await js(`document.querySelectorAll(".fragment").length`) === 1);
+    check("deck: math", await js(`!!document.querySelector(".reveal .katex")`)); check("deck: mermaid", await js(`!!document.querySelector(".reveal pre.mermaid svg")`));
+    check("deck: diagram labels fit", await js(`Reveal.slide(5), [...document.querySelectorAll(".mermaid foreignObject")].filter(f => f.firstElementChild?.offsetWidth).every(f => f.firstElementChild.offsetWidth <= +f.getAttribute("width") + 1 && f.firstElementChild.offsetHeight <= +f.getAttribute("height") + 1)`));
+    check("deck: no overflow", await js(`[...document.querySelectorAll(".slides section:not(.stack)")].every(s => s.scrollWidth <= 961)`));
+    for (const [i, n] of [[0, "title"], [2, "section"], [3, "cards"], [4, "code"], [5, "diagram"], [8, "tall"], [9, "image"], [10, "break"]]) { await js(`Reveal.slide(${i})`); await new Promise(ok => setTimeout(ok, 350)); await shot("deck-molnar-" + n); }
+    check("deck: tall slide is fitted", await js(`Reveal.slide(8), Reveal.getCurrentSlide().getBoundingClientRect().height / Reveal.getScale() <= 702`)); await js(`Reveal.slide(10)`);
+    check("deck: no bar on pictures", await js(`getComputedStyle(document.querySelector("body > .brand-bar")).visibility`) === "hidden");
+    // moving through the deck must not lose ?org= and ?theme=
+    await deck(D + "?theme=light&org=molnar"); await js(`Reveal.slide(1)`); await until(`location.hash`);
+    check("deck: slide address keeps the query", await js(`location.search + location.hash`) === "?theme=light&org=molnar#/1", await js(`location.href`));
+  }),
+  tab("deck gsu", async ({ js, deck, shot }) => {
+    await deck(D + "?org=gsu");
+    check("gsu: GSU Blue heading", await js(heading) === "rgb(0, 57, 166)", await js(heading));
+    check("gsu: logo", await js(mark) === "gsu"); check("gsu: logo loaded and wide enough", await js(`document.querySelector(".brand-mark img").getBoundingClientRect().width >= 150`));
+    check("gsu: slide shown", await js(`document.body.textContent.includes("ORG-SLIDE")`));
+    for (const [i, n] of [[0, "title"], [1, "text"], [2, "section"], [3, "cards"], [4, "code"], [5, "diagram"]]) { await js(`Reveal.slide(${i})`); await new Promise(ok => setTimeout(ok, 350)); await shot("deck-gsu-" + n); }
+    await deck(D); check("choice is remembered", await js(org) === "gsu");
+    await deck(D + "?org=bogus"); check("bogus is ignored", await js(org) === "gsu");
+    await deck(D + "?org=none"); check("none clears", await js(org) === "molnar" && await js(`sessionStorage.getItem("org")`) === null);
+    await deck(D + "?org=bogus"); check("bogus with no choice", await js(org) === "molnar");
+    await js(`localStorage.setItem("km-theme", "dark")`);
+    await deck(D); check("molnar deck follows the dark theme", await js(`getComputedStyle(document.querySelector(".reveal-viewport")).backgroundColor`) === "rgb(0, 0, 0)"); await js(`Reveal.slide(3)`); await new Promise(ok => setTimeout(ok, 350)); await shot("deck-molnar-dark");
+    await deck(D + "?org=gsu"); check("gsu deck stays light", await js(`getComputedStyle(document.querySelector(".reveal-viewport")).backgroundColor`) === "rgb(255, 255, 255)");
+  }),
+  tab("deck default org", async ({ js, deck }) => {
+    await deck("/slides/legacy-gsu/"); check("deck's own org", await js(org) === "gsu"); check("*** separates slides", await js(`document.querySelectorAll(".slides > section").length`) === 2);
+    await deck("/slides/legacy-gsu/?org=molnar"); check("query beats the deck's org", await js(org) === "molnar" && await js(mark) === "molnar");
+  }),
+  tab("no flash", async ({ js, s, until }) => {
+    // the attribute must be right before the first stylesheet is parsed
+    await s("Page.addScriptToEvaluateOnNewDocument", { source: `new MutationObserver((_, o) => { if (document.querySelector("link[rel=stylesheet]")) { window.orgAtCss = document.documentElement.dataset.org; o.disconnect(); } }).observe(document, { childList: true, subtree: true });` });
+    await s("Page.navigate", { url: base + D + "?org=gsu" }); await until(`window.orgAtCss`); check("org is set before any stylesheet", await js(`window.orgAtCss`) === "gsu");
+  }),
+  tab("print", async ({ js, deck, s }) => {
+    await deck(D + "?print-pdf&org=gsu"); await new Promise(ok => setTimeout(ok, 1000));
+    check("print: pages", await js(`document.querySelectorAll(".pdf-page").length`) === 13, await js(`document.querySelectorAll(".pdf-page").length`));
+    check("print: bar on plain pages only", await js(`document.querySelectorAll(".pdf-page .brand-bar").length`) === 10, await js(`document.querySelectorAll(".pdf-page .brand-bar").length`));
+    const pdf = await s("Page.printToPDF", { printBackground: true, preferCSSPageSize: true });
+    writeFileSync(join(shots, "deck-gsu.pdf"), Buffer.from(pdf.data, "base64"));
+  }),
+]);
+ws.close(); proc.kill(); server.close();
+await new Promise(ok => { if (proc.exitCode !== null) ok(); else proc.on("exit", ok); });
+rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+console.log(`${passed} checks passed, ${failures.length} failed`);
+process.exit(failures.length ? 1 : 0);

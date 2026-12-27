@@ -1,0 +1,1 @@
+<ul class="grid">{{ range .pages }}<li class="card"><h3><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h3><p>{{ .Params.summary | default .Description }}</p></li>{{ end }}</ul>

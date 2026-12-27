@@ -1,0 +1,5 @@
+{{- $src := .Get "src" -}}
+<figure{{ with .Get "class" }} class="{{ . }}"{{ end }}>
+  {{ with .Get "link" }}<a href="{{ . }}">{{ end }}<img src="{{ $src | relURL }}" width="{{ .Get "width" | default "100%" }}" alt="{{ .Get "alt" }}" loading="lazy">{{ with .Get "link" }}</a>{{ end }}
+  {{ with .Get "caption" | default (.Get "title") }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
+</figure>

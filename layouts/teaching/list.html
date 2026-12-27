@@ -1,0 +1,7 @@
+{{ define "main" }}
+<h1>{{ .Title }}</h1>
+{{ .Content }}
+<h2>Current courses</h2>
+<ul>{{ range where site.Data.courses "current" true }}<li>{{ partial "course-line.html" . }}</li>{{ end }}</ul>
+{{ with where site.Data.courses "current" "!=" true }}<h2>Earlier courses</h2><ul>{{ range . }}<li>{{ partial "course-line.html" . }}{{ with .institution }} ({{ . }}){{ end }}</li>{{ end }}</ul>{{ end }}
+{{ end }}

@@ -1,0 +1,3 @@
+{{- partial "check-org.html" (dict "org" (.Get 0) "where" .Position) -}}
+<span class="org-only" data-org-only="{{ .Get 0 }}">{{ .Page.RenderString .Inner }}</span>
+{{- /**/ -}}

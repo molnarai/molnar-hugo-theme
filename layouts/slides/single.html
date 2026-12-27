@@ -1,0 +1,3 @@
+{{- /* A deck says `type: slides` (or outputs = ["Reveal"], see single.reveal.html); any other page in the
+       slides folder, such as notes, is an ordinary page. */ -}}
+{{- if eq .Params.type "slides" -}}{{ partial "slides/deck.html" . }}{{- else -}}{{ partial "slides/page.html" . }}{{- end -}}

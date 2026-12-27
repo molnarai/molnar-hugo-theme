@@ -1,0 +1,6 @@
+{{ define "main" }}
+<h1>{{ .Title }}</h1>
+{{ .Content }}
+<div class="filters" data-filter="kind" role="group" aria-label="Kind"><button type="button" value="" aria-pressed="true">All</button><button type="button" value="software" aria-pressed="false">Software</button><button type="button" value="research" aria-pressed="false">Research</button></div>
+<ul class="grid">{{ range site.Data.projects }}{{ partial "project-card.html" . }}{{ end }}</ul>
+{{ end }}

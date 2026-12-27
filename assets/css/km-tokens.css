@@ -1,0 +1,127 @@
+/* molnar.ai design tokens for pages and slides. Use these names, not hex values. */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --km-page: #ffffff;
+  --km-surface: #eef0f4;
+  --km-card: #ffffff;
+  --km-surface-hover: #e1e5ec;
+  --km-card-hover: #daeff9;
+  --km-input: #ffffff;
+  --km-border: #c5cad3;
+  --km-divider: #c5cad3;
+  --km-pill: #eef0f4;
+  --km-pill-border: #c5cad3;
+  --km-pill-text: #4a5160;
+  --km-text: #282c34;
+  --km-text-muted: #5f6673;
+  --km-input-text: #282c34;
+  --km-highlight: #005a9e;
+  --km-accent: #0078d4;
+  --km-accent-hover: #106ebe;
+  --km-on-accent: #ffffff;
+  --km-selected: #daeff9;
+  --km-on-selected: #282c34;
+  --km-edge-shadow: rgba(40, 44, 52, 0.15);
+  --km-show-on-dark: none;
+  --km-show-on-light: inline;
+
+  --viz-1: #2a78d6;
+  --viz-2: #eb6834;
+  --viz-3: #1baf7a;
+  --viz-4: #eda100;
+  --viz-grid: #dde1e8;
+
+  --code-comment: #5f6673;
+  --code-keyword: #005a9e;
+  --code-string: #1b6e3c;
+  --code-number: #a8500f;
+  --code-function: #7a5600;
+  --code-type: #6b3fa0;
+  --code-punctuation: #4a5160;
+  --viz-axis: #c5cad3;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --km-page: #000000;
+  --km-surface: #282c34;
+  --km-card: #3d4451;
+  --km-surface-hover: #3d4451;
+  --km-card-hover: #454c5a;
+  --km-input: #444444;
+  --km-border: #555555;
+  --km-divider: #666666;
+  --km-pill: #3d4451;
+  --km-pill-border: #5a6377;
+  --km-pill-text: #dddddd;
+  --km-text: #ffffff;
+  --km-text-muted: #aaaaaa;
+  --km-input-text: #eeeeee;
+  --km-highlight: #daeff9;
+  --km-accent: #0078d4;
+  --km-accent-hover: #106ebe;
+  --km-on-accent: #ffffff;
+  --km-selected: #daeff9;
+  --km-on-selected: #282c34;
+  --km-edge-shadow: rgba(0, 0, 0, 0.5);
+  --km-show-on-dark: inline;
+  --km-show-on-light: none;
+
+  /* chart series (validated against --km-surface) and chart chrome */
+  --viz-1: #3987e5;
+  --viz-2: #d95926;
+  --viz-3: #199e70;
+  --viz-4: #c98500;
+  --viz-grid: #3a3f4a;
+
+  /* syntax highlighting, on --km-card */
+  --code-comment: #b0b8c4;
+  --code-keyword: #8cc8ff;
+  --code-string: #a5d6a7;
+  --code-number: #f0b37e;
+  --code-function: #dcc48c;
+  --code-type: #d0b3f5;
+  --code-punctuation: #c5cad3;
+  --viz-axis: #5a6377;
+}
+
+:root {
+  /* the same in both themes */
+  --km-success-bg: #d4edda; --km-success-text: #155724; --km-success-border: #c3e6cb;
+  --km-error-bg: #f8d7da;   --km-error-text: #721c24;   --km-error-border: #f5c6cb;
+  --km-radius: 4px;
+  --km-header-h: 48px;
+  --km-mono: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
+
+/* paper is white, whatever the screen shows */
+@media print {
+  :root, [data-theme="dark"] {
+    color-scheme: light;
+    --km-page: #ffffff; --km-surface: #ffffff; --km-card: #ffffff; --km-border: #c5cad3; --km-divider: #c5cad3;
+    --km-text: #282c34; --km-text-muted: #5f6673; --km-highlight: #005a9e;
+    --code-comment: #5f6673; --code-keyword: #005a9e; --code-string: #1b6e3c; --code-number: #a8500f;
+    --code-function: #7a5600; --code-type: #6b3fa0; --code-punctuation: #4a5160;
+  }
+}
+
+/* Hugo's highlighter (chroma), coloured from the tokens */
+.chroma :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf) { color: var(--code-comment); font-style: italic; }
+.chroma :is(.k, .kc, .kd, .kn, .kp, .kr, .ow, .nt) { color: var(--code-keyword); }
+.chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss, .gi) { color: var(--code-string); }
+.chroma :is(.m, .mb, .mf, .mh, .mi, .il, .mo, .l, .ld, .gd) { color: var(--code-number); }
+.chroma :is(.nf, .fm, .nd, .na) { color: var(--code-function); }
+.chroma :is(.kt, .nc, .nb, .bp, .nn, .no, .ne, .nv, .vc, .vg, .vi, .vm, .nl) { color: var(--code-type); }
+.chroma :is(.o, .p, .gp) { color: var(--code-punctuation); }
+
+
+/* -------------------------------------------------------------- diagrams -- */
+
+pre.mermaid { margin: 1.4rem 0; padding: 0; border: 0; background: none; text-align: center; }
+/* the "m" draws itself until the diagram is there */
+pre.mermaid:not([data-processed]) { min-height: 9rem; overflow: hidden; color: transparent;
+  background: url(../imgs/favicon-draw.svg) center / 64px no-repeat; }
+[data-theme="dark"] pre.mermaid:not([data-processed]) { background-image: url(../imgs/favicon-draw-white.svg); }
+

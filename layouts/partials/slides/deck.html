@@ -1,0 +1,44 @@
+{{- /* The reveal.js page. Hugo renders the deck's Markdown first, so shortcodes, code highlighting and
+       diagrams work as on any other page. A horizontal rule (--- or ***) starts a new slide. */ -}}
+{{- $opt := merge site.Params.slides (.Params.reveal_hugo | default dict) (.Params.slides | default dict) -}}
+<!doctype html>
+<html lang="{{ site.Language.LanguageCode | default "en" }}" data-theme="light" data-org="{{ .Param "org" }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ .Title }} | {{ site.Title }}</title>
+{{ with .Description }}<meta name="description" content="{{ . }}">{{ end }}
+<link rel="canonical" href="{{ .Permalink }}">
+{{ partial "org-init.html" (dict "page" . "slides" true) }}
+<link rel="icon" href="{{ "imgs/favicon.svg" | relURL }}">
+<link rel="stylesheet" href="{{ "vendor/reveal/reset.css" | relURL }}">
+<link rel="stylesheet" href="{{ "vendor/reveal/reveal.css" | relURL }}">
+{{- $files := slice "fonts" "km-tokens" "slides" "slide-shorthands" -}}
+{{- range $id, $_ := site.Data.orgs }}{{ if resources.Get (printf "css/orgs/%s.css" $id) }}{{ $files = $files | append (printf "orgs/%s" $id) }}{{ end }}{{ end }}
+{{ partial "css.html" (dict "name" "slides" "files" $files) }}
+{{ with $opt.body_size }}<style>:root { --r-body-font-size: {{ . | safeCSS }}; --r-body-line-height: 1.6; }</style>{{ end }}
+{{ partial "math-mermaid.html" . }}
+<script defer src="{{ "vendor/reveal/reveal.js" | relURL }}"></script>
+{{ range slice "notes" "zoom" "search" }}<script defer src="{{ printf "vendor/reveal/plugin/%s/%s.js" . . | relURL }}"></script>{{ end }}
+{{ partial "js.html" "km" }}
+{{ partial "js.html" "slides" }}
+{{ if hugo.IsProduction }}{{ with site.Config.Services.GoogleAnalytics.ID }}{{ template "_internal/google_analytics.html" $ }}{{ end }}{{ end }}
+</head>
+<body class="deck">
+<div class="reveal">
+<div class="slides">
+{{ partial "slides/sections.html" . }}
+</div>
+{{ with .Parent }}<a href="{{ .RelPermalink }}" class="deck-back">&#9664; {{ .LinkTitle | default "Back" }}</a>{{ end }}
+</div>
+<div class="brand-bar">
+  <div class="brand-mark">
+  {{- range $id, $o := site.Data.orgs }}
+    {{ with $o.logo }}<img data-org-only="{{ $id }}" src="{{ . | relURL }}" alt="{{ $o.logo_alt | default $o.name }}">{{ else }}<span class="wordmark" data-org-only="{{ $id }}"><span class="brand-logo" aria-hidden="true"></span>{{ $o.name }}</span>{{ end }}
+  {{- end }}
+  </div>
+  <div class="brand-footer">{{ with .Params.footer }}{{ . }}{{ else }}{{ .Title }}{{ end }}</div>
+</div>
+<script type="application/json" id="deck-options">{{ dict "width" $opt.width "height" $opt.height "transition" $opt.transition "slideNumber" $opt.slide_number "center" $opt.center "margin" $opt.margin | jsonify | safeJS }}</script>
+</body>
+</html>

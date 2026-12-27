@@ -1,0 +1,15 @@
+{{ define "main" }}
+{{ partial "breadcrumbs.html" . }}
+<h1>{{ .Title }}</h1>
+<p class="meta">
+  {{- if not .Date.IsZero }}<strong>Released:</strong> {{ .Date.Format "January 2, 2006" }} {{ end }}
+  {{- with .Params.due_date }}<strong>Due:</strong> {{ partial "assignment-due.html" . }} {{ end }}
+  {{- with .Params.status }}<strong>Status:</strong> {{ partial "assignment-status.html" $ }}{{ end -}}
+</p>
+{{ if and (not .Date.IsZero) (.Date.After now) }}
+<p class="notice" role="note"><strong>Preview.</strong> This assignment may change before its release date, {{ .Date.Format "January 2, 2006" }}.
+{{- with site.Params.assignment_update_command }} Run <code>{{ . }}</code> on or after that date to get the final version.{{ end }}</p>
+{{ end }}
+{{ .Content }}
+{{ partial "related.html" . }}
+{{ end }}

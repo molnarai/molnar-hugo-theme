@@ -1,0 +1,6 @@
+name: Georgia State University, J. Mack Robinson College of Business
+footer: Georgia State University
+logo: orgs/gsu/logo.png
+logo_alt: "Georgia State University, J. Mack Robinson College of Business"
+favicon: orgs/gsu/favicon.ico
+light_only: true      # the lock-up has a white background, so slides stay light

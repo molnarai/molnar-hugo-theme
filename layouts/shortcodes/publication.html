@@ -1,0 +1,2 @@
+{{- $id := .Get 0 -}}{{- $hit := where (index site.Data.publications "records") "id" $id -}}
+{{- with $hit }}<div class="publication">{{ partial "publication.html" (index . 0) }}</div>{{ else }}{{ errorf "publication %q not in data/publications.json, at %s" $id $.Position }}{{ end -}}

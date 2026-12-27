@@ -1,0 +1,37 @@
+# Defaults for every site. A site receives them by putting `_merge = "deep"` at the top of its own
+# hugo.toml; anything the site sets itself wins.
+[module.hugoVersion]
+  extended = true
+  min = "0.140.2"
+
+[params]
+  kind = "hub"        # hub | course | tutorial | modules
+  org = "molnar"      # default organization: slide brand and org-only content (data/orgs/*.yaml)
+  math = false        # KaTeX; also settable per page
+  chat = false        # chat.molnar.ai widget
+  numbered = false    # tutorial: chapter numbers in the navigation
+  home_url = "https://www.molnar.ai/"
+  [params.slides]
+    width = 960
+    height = 700
+    transition = "none"
+    slide_number = true
+    # body_size = "20px"   # one fixed size for paragraphs and lists
+
+# Decks can use `type: slides`, or the older `outputs = ["Reveal"]`
+[outputFormats.Reveal]
+  baseName = "index"
+  mediaType = "text/html"
+  isHTML = true
+
+[markup.goldmark.renderer]
+  unsafe = true       # HTML inside Markdown (slide cards, diagrams)
+[markup.goldmark.parser.attribute]
+  block = true        # {.class} on the line after a block
+[markup.goldmark.extensions.passthrough]
+  enable = true
+  [markup.goldmark.extensions.passthrough.delimiters]
+    block = [['$$', '$$'], ['\[', '\]']]
+    inline = [['$', '$'], ['\(', '\)']]
+[markup.highlight]
+  noClasses = false   # colours come from the theme's tokens

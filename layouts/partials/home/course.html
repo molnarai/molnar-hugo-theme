@@ -1,0 +1,26 @@
+<article class="home-course">
+<h1>{{ .Params.extended_title | default .Title }}</h1>
+{{ with .Params.jumbotron }}<img src="{{ strings.TrimPrefix "../" . | relURL }}" alt="" width="100%">{{ end }}
+{{ with .Params.podcasturl }}{{ partial "media.html" (dict "kind" "audio" "src" . "title" ($.Params.podcasttitle | default "Listen to the introduction")) }}{{ end }}
+{{ with .Params.description }}<div class="main-description">{{ . | markdownify }}</div>{{ end }}
+{{ with (index site.Data "schedule") }}
+<h2>Schedule</h2>
+<table>
+  <thead><tr><th scope="col">Session</th><th scope="col">Date</th><th scope="col">Topic</th><th scope="col">In class</th><th scope="col">Assignment</th></tr></thead>
+  <tbody>
+  {{ range .records }}
+  {{ $topic := false }}{{ with .Session }}{{ with site.GetPage (printf "/topics/topic-%02d" (int .)) }}{{ $topic = . }}{{ end }}{{ end }}
+  <tr><td>{{ .Session }}</td><td>{{ .Date }}</td>
+    <td>{{ if $topic }}<a href="{{ $topic.RelPermalink }}">{{ .Topic }}</a>{{ else }}{{ .Topic }}{{ end }}</td>
+    <td>{{ .InClass }}</td>
+    <td>{{ with .Assignment }}{{ $label := index (split . ".") 0 }}{{ $page := site.GetPage (printf "/assignments/assignment-%s" (substr $label -2)) }}{{ with $page }}<a href="{{ .RelPermalink }}">{{ $label }}</a>{{ else }}{{ $label }}{{ end }}{{ end }}</td></tr>
+  {{ end }}
+  </tbody>
+</table>
+{{ end }}
+{{ .Content }}
+{{ range slice "topics" "resources" }}
+  {{ $pages := where site.RegularPages "Section" . }}
+  {{ with $pages }}<h2>{{ (index $pages 0).Section | humanize }}</h2><ul>{{ range .ByWeight }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}</ul>{{ end }}
+{{ end }}
+</article>

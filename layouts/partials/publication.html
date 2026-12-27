@@ -1,0 +1,10 @@
+{{- $p := . -}}
+{{- $names := slice }}{{ range $p.author }}{{ $names = $names | append .name }}{{ end -}}
+{{- $eds := slice }}{{ range $p.editor }}{{ $eds = $eds | append .name }}{{ end -}}
+<span class="pub-title">{{ $p.title }}</span>.
+{{ delimit $names ", " " and " }} ({{ $p.year }}).
+{{ with $p.journal }}<i>{{ .name }}</i>{{ with .volume }} <b>{{ . }}</b>{{ end }}{{ with .number }}({{ . }}){{ end }}{{ with .pages }}, {{ replace . "--" "–" }}{{ end }}.{{ end }}
+{{- with $p.chapter }} {{ . }}.{{ end }}
+{{- with $p.booktitle }} In <i>{{ . }}</i>{{ with $eds }}, {{ delimit . ", " " and " }} (eds.){{ end }}{{ with $p.pages }}, {{ replace . "--" "–" }}{{ end }}.{{ end }}
+{{- with $p.publisher }} {{ .name }}.{{ end }}{{ with $p.organization }} {{ . }}.{{ end }}
+{{- with $p.doi }} <a href="https://doi.org/{{ . }}">doi:{{ . }}</a>{{ end }}{{ with $p.url }} <a href="{{ . }}">Link</a>{{ end }}{{ with $p.pdf }} <a href="{{ . }}">PDF</a>{{ end }}{{ with $p.code }} <a href="{{ . }}">Code</a>{{ end }}

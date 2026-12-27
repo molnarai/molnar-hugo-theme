@@ -1,0 +1,18 @@
+{{- /* Audio or video with an optional transcript. The transcript is the file of the same name ending
+       in .md, unless transcript="no". (dict "kind" "audio|video" "src" .. "title" .. "poster" .. "width" .. "transcript" ..) */ -}}
+{{- $kind := .kind -}}
+<div class="media media-{{ $kind }}"{{ with .width }} style="max-width: {{ . | safeCSS }}"{{ end }}>
+  <div class="media-title">{{ .title }}</div>
+  {{ if eq $kind "video" }}
+  <video controls playsinline preload="metadata"{{ with .poster }} poster="{{ . | relURL }}"{{ end }} aria-label="{{ .title }}"><source src="{{ .src }}"><a href="{{ .src }}">Download the video</a></video>
+  {{ else }}
+  <audio controls preload="metadata" aria-label="{{ .title }}"><source src="{{ .src }}"><a href="{{ .src }}">Download the audio</a></audio>
+  {{ end }}
+  {{ if and (ne .transcript "no") (urls.Parse .src).IsAbs }}
+    {{ with resources.GetRemote (replaceRE `\.[^.]+$` ".md" .src) }}
+      {{ with .Err }}{{/* no transcript, or not public */}}{{ else }}
+      <details class="transcript"><summary>Transcript</summary>{{ .Content | markdownify }}</details>
+      {{ end }}
+    {{ end }}
+  {{ end }}
+</div>

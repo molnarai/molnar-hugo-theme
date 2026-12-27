@@ -1,0 +1,6 @@
+{{- /* By year, newest first */ -}}
+{{- $years := slice }}{{ range index site.Data.publications "records" }}{{ $years = $years | append .year }}{{ end -}}
+{{- range $years | uniq | sort | collections.Reverse }}
+<h2 id="y{{ . }}">{{ . }}</h2>
+<ul class="publications">{{ range where (index site.Data.publications "records") "year" . }}<li id="{{ .id }}">{{ partial "publication.html" . }}</li>{{ end }}</ul>
+{{- end -}}

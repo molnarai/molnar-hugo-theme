@@ -1,0 +1,12 @@
+{{ define "main" }}
+{{ partial "breadcrumbs.html" . }}
+<h1>{{ .Title }}</h1>
+{{ .Content }}
+{{ range .Pages.ByWeight }}
+<article class="entry">
+  <h2><a href="{{ .RelPermalink }}">{{ with .Params.numsession }}Session {{ . }}: {{ end }}{{ .Title }}</a></h2>
+  {{ with .Params.classdates }}<div class="meta">{{ . }}</div>{{ else }}{{ if not .Date.IsZero }}<div class="meta">{{ .Date.Format "January 2, 2006" }}</div>{{ end }}{{ end }}
+  <p>{{ with .Description }}{{ . | markdownify }}{{ else }}{{ .Summary | plainify | truncate 260 }}{{ end }}</p>
+</article>
+{{ end }}
+{{ end }}

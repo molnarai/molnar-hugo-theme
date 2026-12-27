@@ -1,0 +1,26 @@
+/* Georgia State University, Robinson College of Business. Tokens only, no structure.
+   Source: Robinson Brand Guidelines v2.1. White is the main surface, GSU Blue the main colour,
+   GSU Red only for small accents. Arial is the approved substitute for Sofia Pro. */
+html[data-org="gsu"] {
+  --km-page: #ffffff;
+  --km-surface: #eff3fa;
+  --km-card: #ffffff;
+  --km-surface-hover: #dfe7f5;
+  --km-border: #cccccc;
+  --km-divider: #cccccc;
+  --km-text: #001f5b;
+  --km-text-muted: #5f6066;
+  --km-highlight: #0039a6;
+  --km-accent: #0039a6;
+  --km-accent-hover: #0071ce;
+  --km-on-accent: #ffffff;
+  --viz-1: #0039a6; --viz-2: #cc0000; --viz-3: #00aeef; --viz-4: #767679;
+  --brand-bar: 82px;
+  --brand-section: #0039a6;
+  --brand-on-section: #ffffff;
+  --brand-mark: #cc0000;
+  --brand-rule: #cc0000;
+  --brand-display-font: "Sofia Pro", Arial, Helvetica, sans-serif;
+  --brand-display-scale: 1;
+  --r-main-font: "Sofia Pro", Arial, Helvetica, sans-serif;
+}

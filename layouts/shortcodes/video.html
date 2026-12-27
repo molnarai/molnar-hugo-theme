@@ -1,0 +1,1 @@
+{{ partial "media.html" (dict "kind" "video" "src" (.Get "src") "title" (.Get "title" | default "Video") "poster" (.Get "poster") "width" (.Get "width" | default "960px") "transcript" (.Get "transcript")) }}

@@ -1,0 +1,19 @@
+<header class="app-header">
+  <a class="brand" href="{{ if eq site.Params.kind "hub" }}{{ site.Home.RelPermalink }}{{ else }}{{ site.Params.home_url }}{{ end }}"><span class="brand-logo" aria-hidden="true"></span>molnar.ai</a>
+  {{ if ne site.Params.kind "hub" }}<a class="site" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>{{ end }}
+  {{ if templates.Exists "partials/switch.html" }}{{ partial "switch.html" . }}{{ end }}
+  {{ with site.Menus.main }}
+  <nav class="site-nav" aria-label="Main">
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-menu">Menu</button>
+    <ul id="site-menu">
+      {{ range . }}
+      <li><a href="{{ .URL }}"{{ if or ($.IsMenuCurrent "main" .) ($.HasMenuCurrent "main" .) (and (ne .URL "/") (hasPrefix $.RelPermalink (relURL .URL))) }} class="active"{{ end }}{{ if $.IsMenuCurrent "main" . }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+      {{ end }}
+    </ul>
+  </nav>
+  {{ end }}
+  <div class="segmented" role="group" aria-label="Theme">
+    <button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    <button type="button" data-theme-choice="light" aria-pressed="true" aria-label="Light"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+  </div>
+</header>

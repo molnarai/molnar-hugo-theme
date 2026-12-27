@@ -1,0 +1,19 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>{{ if .IsHome }}{{ .Param "seo_title" | default site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
+{{ with .Description | default site.Params.description }}<meta name="description" content="{{ . | plainify | htmlUnescape | truncate 300 }}">{{ end }}
+<link rel="canonical" href="{{ .Params.canonical_url | default .Permalink }}">
+<meta property="og:title" content="{{ .Title | default site.Title }}">
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<link rel="icon" type="image/svg+xml" href="{{ "imgs/favicon.svg" | relURL }}">
+<link rel="alternate icon" href="{{ "imgs/favicon.ico" | relURL }}">
+{{ range .AlternativeOutputFormats }}{{ if eq .Name "rss" }}<link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .RelPermalink }}">{{ end }}{{ end }}
+{{ partial "org-init.html" (dict "page" .) }}
+{{ partial "css.html" (dict "name" "site" "files" (slice "fonts" "km-tokens" "km" "site")) }}
+{{ if fileExists "static/site.css" }}<link rel="stylesheet" href="{{ "site.css" | relURL }}">{{ end }}
+{{ partial "math-mermaid.html" . }}
+{{ partial "js.html" "km" }}
+{{ if hugo.IsProduction }}{{ with site.Config.Services.GoogleAnalytics.ID }}{{ template "_internal/google_analytics.html" $ }}{{ end }}{{ end }}
+{{ partial "head-extra.html" . }}

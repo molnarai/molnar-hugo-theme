@@ -1,0 +1,6 @@
+<nav class="chapters" aria-label="Chapters"><ol>
+  {{ $current := . }}
+  {{ range where site.RegularPages.ByWeight "Type" "ne" "slides" }}
+  <li><a href="{{ .RelPermalink }}"{{ if eq . $current }} class="active" aria-current="page"{{ end }}>{{ if site.Params.numbered }}{{ .Weight }}. {{ end }}{{ .LinkTitle }}</a></li>
+  {{ end }}
+</ol></nav>

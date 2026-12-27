@@ -1,0 +1,6 @@
+{{- $pages := where site.RegularPages.ByWeight "Type" "ne" "slides" -}}
+<div class="pager">
+  {{/* Hugo counts from the end of the list: .Next is the chapter before, .Prev the one after */}}
+  {{ with $pages.Next . }}<a href="{{ .RelPermalink }}">Previous: {{ .LinkTitle }}</a>{{ else }}<span></span>{{ end }}
+  {{ with $pages.Prev . }}<a href="{{ .RelPermalink }}">Next: {{ .LinkTitle }}</a>{{ end }}
+</div>

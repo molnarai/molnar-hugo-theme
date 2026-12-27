@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="{{ site.Language.LanguageCode | default "en" }}" data-theme="light" data-org="{{ .Param "org" }}">
+<head>{{ partial "head.html" . }}</head>
+<body class="kind-{{ site.Params.kind }}">
+<a href="#main-content" class="skip-link">Skip to main content</a>
+{{ partial "header.html" . }}
+{{ if eq site.Params.kind "tutorial" -}}
+<div class="layout">
+{{ partial "chapters.html" . }}
+<main id="main-content">
+{{ block "main" . }}{{ end }}
+{{ if .IsPage }}{{ partial "pager.html" . }}{{ end }}
+</main>
+</div>
+{{- else -}}
+<main id="main-content" class="page">
+{{ template "main" . }}
+</main>
+{{- end }}
+{{ partial "footer.html" . }}
+{{ if templates.Exists "partials/site-script.html" }}{{ partial "site-script.html" . }}{{ end }}
+{{ if site.Params.chat }}<script src="https://chat.molnar.ai/embed.js" defer></script>{{ end }}
+</body>
+</html>
