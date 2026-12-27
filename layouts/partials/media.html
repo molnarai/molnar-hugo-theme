@@ -11,7 +11,7 @@
   {{ if and (ne .transcript "no") (urls.Parse .src).IsAbs }}
     {{ with resources.GetRemote (replaceRE `\.[^.]+$` ".md" .src) }}
       {{ with .Err }}{{/* no transcript, or not public */}}{{ else }}
-      <details class="transcript"><summary>Transcript</summary>{{ .Content | markdownify }}</details>
+      <details class="transcript"><summary><span class="when-closed">Show transcript</span><span class="when-open">Hide transcript</span></summary><div class="transcript-text">{{ .Content | markdownify }}</div></details>
       {{ end }}
     {{ end }}
   {{ end }}

@@ -13,7 +13,7 @@ execFileSync("hugo", ["--source", join(root, "exampleSite"), "--destination", si
 
 // a site-wide default organization (params.org), as a class site sets it
 execFileSync("hugo", ["--source", join(root, "exampleSite"), "--destination", join(work, "gsu"), "--quiet"], { env: { ...process.env, HUGO_PARAMS_ORG: "gsu" }, stdio: "inherit" });
-const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };
+const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".wav": "audio/wav", ".png": "image/png", ".woff2": "font/woff2" };
 const server = createServer((q, r) => {
   let f = join(site, decodeURIComponent(new URL(q.url, "http://x").pathname));
   if (existsSync(f) && statSync(f).isDirectory()) f = join(f, "index.html");
@@ -94,6 +94,7 @@ await Promise.all([
     await js(`document.querySelector("[data-theme-choice=dark]").click()`); await new Promise(ok => setTimeout(ok, 700)); await shot("page-dark");
     check("page: dark theme", await js(`getComputedStyle(document.body).backgroundColor`) === "rgb(0, 0, 0)");
     await js(`document.querySelector("[data-theme-choice=light]").click()`);
+    check("page: audio player is a compact pill without a box", await js(`(() => { const m = document.querySelector(".media-audio"), w = m.querySelector("audio").getBoundingClientRect().width; return w > 300 && w <= 640 && getComputedStyle(m).borderTopWidth === "0px"; })()`));
     await open("/features/?org=gsu");
     check("page gsu: org block shown", await js(seen("GSU-ONLY"))); check("page gsu: not-org hidden", !await js(seen("NOT-GSU")));
     check("page gsu: no GSU branding", await js(`getComputedStyle(document.body).backgroundColor + getComputedStyle(document.querySelector("a")).color`) === bg);

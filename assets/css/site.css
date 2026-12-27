@@ -75,12 +75,16 @@ img, video { max-width: 100%; height: auto; }
 .pub-title { font-weight: bold; }
 
 /* media */
-.media { margin: 1.4rem 0; padding: .9rem 1.1rem 1.1rem; border: 1px solid var(--km-border); border-radius: var(--km-radius); background: var(--km-surface); }
-.media-title { margin-bottom: .5rem; font-weight: bold; }
-.media audio, .media video { display: block; width: 100%; }
-.transcript { margin-top: .7rem; }
-.transcript summary { cursor: pointer; }
-.transcript[open] { max-height: 24rem; overflow-y: auto; }
+.media { margin: 1.5rem 0; }
+.media-title { margin-bottom: .35rem; font-size: 1.05rem; font-weight: 600; }
+.media audio { display: block; width: 100%; max-width: 640px; }   /* the browser's own pill */
+.media-video { padding: .9rem 1.1rem 1.1rem; border: 1px solid var(--km-border); border-radius: var(--km-radius); background: var(--km-surface); }
+.media video { display: block; width: 100%; }
+.transcript summary { display: inline-block; margin-top: .6rem; padding: .4rem 1rem; border-radius: var(--km-radius); background: var(--km-accent); color: var(--km-on-accent); font-size: .9rem; line-height: 1.5; list-style: none; cursor: pointer; }
+.transcript summary::-webkit-details-marker { display: none; }
+.transcript summary:hover { background: var(--km-accent-hover); }
+.transcript:not([open]) .when-open, .transcript[open] .when-closed { display: none; }
+.transcript-text { max-height: 500px; margin-top: .75rem; padding: 0 1rem; overflow-y: auto; border: 1px solid var(--km-border); border-radius: var(--km-radius); background: var(--km-surface); font-size: .95rem; line-height: 1.7; }
 figure { margin: 1.4rem 0; }
 figcaption { color: var(--km-text-muted); font-size: .9rem; }
 

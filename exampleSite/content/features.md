@@ -48,3 +48,7 @@ flowchart LR
 ## Notebooks
 
 Names in code style lead to the notebook: `notebooks/01-intro.ipynb`, `02-next.ipynb`.
+
+## Audio
+
+{{< podcast src="/silence.wav" title="Listen to one second of silence" >}}
