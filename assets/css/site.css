@@ -109,9 +109,9 @@ figcaption { color: var(--km-text-muted); font-size: .9rem; }
 .card .meta { color: var(--km-pill-text); }
 
 /* pictures on tiles and cards; the placeholder shows the bands of the backdrop */
-:root { --arc-sky: #e8eff5; --arc-1: #f1ead0; --arc-2: #ecd2b6; --arc-3: #e0b6a8; --arc-4: #c8b099; --arc-panel: rgba(255, 255, 255, .8); --arc-text: #282c34;
+:root { --arc-sky: #e8eff5; --arc-1: #f1ead0; --arc-2: #ecd2b6; --arc-3: #e0b6a8; --arc-4: #c8b099; --arc-panel: rgba(255, 255, 255, .8); --arc-bar: rgba(255, 255, 255, .88); --arc-text: #282c34;
   --arc: var(--arc-sky) 0 30%, var(--arc-1) 30% 47%, var(--arc-2) 47% 60%, var(--arc-3) 60% 70%, var(--arc-4) 70% 76%, var(--arc-sky) 76%; }
-[data-theme="dark"] { --arc-sky: #171b22; --arc-1: #3b3625; --arc-2: #402f22; --arc-3: #412923; --arc-4: #30271f; --arc-panel: rgba(0, 0, 0, .62); --arc-text: #ffffff; }
+[data-theme="dark"] { --arc-sky: #171b22; --arc-1: #3b3625; --arc-2: #402f22; --arc-3: #412923; --arc-4: #30271f; --arc-panel: rgba(0, 0, 0, .62); --arc-bar: rgba(0, 0, 0, .82); --arc-text: #ffffff; }
 .picture { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .placeholder { display: grid; place-items: end; background: radial-gradient(ellipse at 0% 100%, var(--arc)); }
 li:nth-child(even) > .placeholder { background: radial-gradient(ellipse at 100% 100%, var(--arc)); }
@@ -127,7 +127,9 @@ li:nth-child(even) > .placeholder { background: radial-gradient(ellipse at 100% 
 
 /* params.backdrop = "rainbow": the bands stay in place, the page scrolls over them on a translucent panel */
 .backdrop-rainbow::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse at 0% 100%, var(--arc)); }
-.backdrop-rainbow .app-header { position: static; max-width: 1120px; margin: 0 auto; background: none; box-shadow: none; color: var(--arc-text); }
+.backdrop-rainbow { --p: 1; }
+.backdrop-rainbow .app-header { position: sticky; max-width: 1120px; margin: 0 auto; box-shadow: none; color: var(--arc-text);
+  background: color-mix(in srgb, var(--arc-bar) calc(var(--p) * 100%), transparent); -webkit-backdrop-filter: blur(calc(var(--p) * 14px)); backdrop-filter: blur(calc(var(--p) * 14px)); }
 .backdrop-rainbow .site-nav a:hover { background: var(--arc-panel); }
 .backdrop-rainbow .site-nav a.active { border-color: currentColor; }
 .backdrop-rainbow .page { border-radius: 8px; background: var(--arc-panel); }
@@ -136,3 +138,14 @@ li:nth-child(even) > .placeholder { background: radial-gradient(ellipse at 100% 
 .backdrop-rainbow .site-footer, .backdrop-rainbow .site-footer a { color: var(--arc-text); }
 @media (max-width: 1160px) { .backdrop-rainbow .page { margin: 0 .75rem; } }
 @media print { .backdrop-rainbow::before { display: none; } }
+
+/* params.large_title: on the home page the wordmark starts large and shrinks into the bar. The space above the bar scrolls away
+   (negative top), so nothing below moves. --p runs from 0 (top of the page) to 1 (bar), --grow is the size at the top; see km.js */
+.large-title { --p: 0; --grow: 3; --rise: 5rem; }
+.large-title .app-header { position: sticky; top: calc(-1 * var(--rise)); padding-top: calc(var(--rise) + .4rem); }
+.large-title .brand { transform-origin: 0 100%; transform: translateY(calc(var(--lift, 0rem) * (var(--p) - 1))) scale(calc(1 + (var(--grow) - 1) * (1 - var(--p)))); }
+@media (max-width: 60rem) {
+  html:has(.backdrop-rainbow) { scroll-padding-top: calc(var(--km-header-h) + 1rem); }
+  .large-title { --lift: 2.9rem; }
+}
+@media print { .large-title .app-header { padding-top: 0; } }

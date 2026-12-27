@@ -42,6 +42,8 @@ Off unless a site asks for them under `[params]`: `backdrop = "rainbow"` puts mu
 `assets/imgs/tiles/<id>.png` (or .jpg, .webp). Any size works, it is cropped and shrunk in the build: topics square, projects and
 tutorials 3:2. Entries without a file show a placeholder.
 
+`large_title = true` shows the wordmark large at the top of the home page; it shrinks into the bar while scrolling.
+
 ## Organizations
 
 An organization sets the brand of slides and which organization-only content is visible. Web pages always look like

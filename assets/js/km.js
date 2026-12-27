@@ -99,4 +99,19 @@
   if (window.mermaid) mermaid.initialize({ startOnLoad: false });   /* now: its own start is at the load event */
   window.kmReady = window.mermaid ? document.fonts.ready.then(drawAll) : Promise.resolve();
   if (window.mermaid) window.addEventListener("km:theme", () => { window.kmReady = window.kmReady.then(drawAll); });
+
+  /* params.large_title: the wordmark shrinks into the bar while scrolling (site.css) */
+  const large = document.querySelector(".large-title");
+  if (large) {
+    const bar = large.querySelector(".app-header"), brand = bar.querySelector(".brand");
+    const scroll = () => large.style.setProperty("--p", Math.min(1, Math.max(0, scrollY / -parseFloat(getComputedStyle(bar).top))).toFixed(3));
+    const fit = () => {                                  /* as large as the room beside the menu allows, or the full width on phones */
+      const css = getComputedStyle(bar), left = parseFloat(css.paddingLeft), next = brand.nextElementSibling?.querySelector("ul");
+      const alone = getComputedStyle(large).getPropertyValue("--lift").trim() !== "";
+      const room = alone || !next ? bar.clientWidth - 2 * left : next.getBoundingClientRect().left - bar.getBoundingClientRect().left - left - 24;
+      large.style.setProperty("--grow", Math.min(alone ? 2.4 : 3.2, Math.max(1, room / brand.offsetWidth)).toFixed(3));
+      scroll();
+    };
+    addEventListener("scroll", scroll, { passive: true }); addEventListener("resize", fit); document.fonts.ready.then(fit); fit();
+  }
 })();
