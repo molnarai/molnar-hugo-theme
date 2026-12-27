@@ -98,3 +98,9 @@ Options, under `slides:` in the front matter of a deck or `params.slides` for a 
 | `scripts/try-site.sh <site> <output> course gsu` | build an existing site with this theme in a separate folder, without changing the site |
 | `tools/bib2json.py` | BibTeX to `data/publications.json` |
 | `tools/check-links.py` | find broken internal links in a built site |
+
+## Class schedule on the home page
+
+`data/schedule.json` holds `records` with `Session`, `Topic`, `InClass`, `Assignment` or `Milestone`, and either `Date` or one
+field per weekday (`Monday`, `Wednesday`) for classes with sections on different days. With milestone pages in `content/project`
+and `data/milestones_schedule.json` the home page also shows the project (`summary` of `content/project/_index.md`) and its milestones.

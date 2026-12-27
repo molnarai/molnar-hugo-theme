@@ -1,0 +1,13 @@
+{{- /* Project on the home page: for sites with milestone pages in content/project and data/milestones_schedule.json.
+       The text is `summary` (or else `description`) of content/project/_index.md */ -}}
+{{- $pages := where site.RegularPages "Section" "project" -}}
+{{- with (index site.Data "milestones_schedule") }}{{ if $pages }}
+{{- $days := partial "home/weekdays.html" .records }}
+<h2>Project</h2>
+{{ with site.GetPage "/project" }}{{ with .Params.summary | default .Description }}<p>{{ . | markdownify }}</p>{{ end }}{{ end }}
+<h3>Project milestones</h3>
+<table>
+  <thead><tr><th scope="col">Milestone</th>{{ range $days }}<th scope="col">{{ . }} due</th>{{ else }}<th scope="col">Due</th>{{ end }}</tr></thead>
+  <tbody>{{ range .records }}{{ $r := . }}<tr><td>{{ .Milestone }}</td>{{ range $days }}<td>{{ index $r . }}</td>{{ else }}<td>{{ with $r.Date }}{{ time . | time.Format "2006-01-02" }}{{ end }}</td>{{ end }}</tr>{{ end }}</tbody>
+</table>
+{{ end }}{{ end -}}

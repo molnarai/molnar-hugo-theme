@@ -7,13 +7,15 @@
 {{- /* last column: assignments, or project milestones if the schedule has no assignments */ -}}
 {{- $assignments := where .records "Assignment" "not in" (slice nil "") }}{{ $milestones := where .records "Milestone" "not in" (slice nil "") }}
 {{- $last := cond (and (not $assignments) (gt (len $milestones) 0)) "Milestone" "Assignment" }}
+{{- /* one Date column, or one per weekday if the sections of a class meet on different days */ -}}
+{{- $days := partial "home/weekdays.html" .records }}
 <h2>Schedule</h2>
 <table>
-  <thead><tr><th scope="col">Session</th><th scope="col">Date</th><th scope="col">Topic</th><th scope="col">In class</th><th scope="col">{{ cond (eq $last "Milestone") "Project milestone" "Assignment" }}</th></tr></thead>
+  <thead><tr><th scope="col">Session</th>{{ range $days | default (slice "Date") }}<th scope="col">{{ . }}</th>{{ end }}<th scope="col">Topic</th><th scope="col">In class</th><th scope="col">{{ cond (eq $last "Milestone") "Project milestone" "Assignment" }}</th></tr></thead>
   <tbody>
   {{ range .records }}
   {{ $topic := false }}{{ with .Session }}{{ with site.GetPage (printf "/topics/topic-%02d" (int .)) }}{{ $topic = . }}{{ end }}{{ end }}
-  <tr><td>{{ .Session }}</td><td>{{ .Date }}</td>
+  {{ $r := . }}<tr><td>{{ .Session }}</td>{{ range $days | default (slice "Date") }}<td>{{ index $r . }}</td>{{ end }}
     <td>{{ if $topic }}<a href="{{ $topic.RelPermalink }}">{{ .Topic }}</a>{{ else }}{{ .Topic }}{{ end }}</td>
     <td>{{ .InClass }}</td>
     <td>{{ if eq $last "Milestone" }}{{ with .Milestone }}{{ index (split . ".") 0 }}{{ end }}{{ else }}{{ with .Assignment }}{{ $label := index (split . ".") 0 }}{{ $page := site.GetPage (printf "/assignments/assignment-%s" (substr $label -2)) }}{{ with $page }}<a href="{{ .RelPermalink }}">{{ $label }}</a>{{ else }}{{ $label }}{{ end }}{{ end }}{{ end }}</td></tr>
@@ -22,7 +24,8 @@
 </table>
 {{ end }}
 {{ .Content }}
-{{ range slice "topics" "resources" }}
+{{ range slice "topics" "project" "resources" }}
+  {{ if eq . "project" }}{{ partial "home/project.html" $ }}{{ continue }}{{ end }}
   {{ $pages := where site.RegularPages "Section" . }}
   {{ with $pages }}<h2>{{ (index $pages 0).Section | humanize }}</h2><ul>{{ range .ByWeight }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}</ul>{{ end }}
 {{ end }}

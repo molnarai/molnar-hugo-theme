@@ -2,7 +2,8 @@
 {{ if eq site.Params.kind "tutorial" }}{{ partial "content.html" . }}{{ else }}
 {{ partial "breadcrumbs.html" . }}
 <h1>{{ .Title }}</h1>
-{{ if not .Date.IsZero }}<p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time></p>{{ end }}
+{{- /* class dates as written, unless it is just a date */ -}}
+{{ $dates := .Params.classdates | default "" | string }}{{ if gt (len $dates) 10 }}<p class="meta">{{ $dates }}</p>{{ else }}{{ if not .Date.IsZero }}<p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time></p>{{ end }}{{ end }}
 {{ partial "content.html" . }}
 {{ partial "tags.html" . }}
 {{ partial "related.html" . }}
