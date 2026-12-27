@@ -19,7 +19,7 @@
 {{ end }}
 {{ with site.Data.projects }}
 <section class="band"><h2>What I build</h2>
-  <ul class="grid">{{ range first 6 . }}{{ partial "project-card.html" . }}{{ end }}</ul>
+  <ul class="grid">{{ range first 5 . }}{{ partial "project-card.html" . }}{{ end }}</ul>
   <p><a href="{{ "projects/" | relURL }}">All projects</a></p>
 </section>
 {{ end }}

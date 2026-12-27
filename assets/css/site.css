@@ -65,7 +65,7 @@ img, video { max-width: 100%; height: auto; }
 .hero p { max-width: 44rem; font-size: 1.12rem; }
 .hero .actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.4rem; }
 .band { padding: .4rem 0 1rem; }
-.band > :is(p, ul) { max-width: 800px; }
+.band > :is(p, ul):not(.grid) { max-width: 800px; }
 .publications { padding-left: 1.1rem; }
 .publications li { margin-bottom: .7rem; line-height: 1.6; }
 .pub-title { font-weight: bold; }
@@ -98,3 +98,4 @@ figcaption { color: var(--km-text-muted); font-size: .9rem; }
   .site-footer { padding: 1.5rem 1.1rem; }
 }
 @media print { .site-footer, .breadcrumbs, .related { display: none; } }
+.card .meta { color: var(--km-pill-text); }

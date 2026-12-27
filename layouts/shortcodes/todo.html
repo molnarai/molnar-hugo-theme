@@ -1,0 +1,2 @@
+{{- /* A reminder that only the local preview shows; the build of a published site lists it as a warning. */ -}}
+{{- if hugo.IsDevelopment }}<p class="todo">TODO: {{ .Inner | markdownify }}</p>{{ else }}{{ warnf "TODO in %s: %s" .Page.Path .Inner }}{{ end -}}

@@ -7,7 +7,7 @@
     {{- range index site.Data $kind -}}{{- if eq .id $id }}{{ $hit = . }}{{ end -}}{{- end -}}
     {{- if and $hit (or $hit.url (index ($hit.links | default dict) "repo")) -}}
       {{- $out = $out | append (dict "title" $hit.title "url" ($hit.url | default $hit.links.repo)) -}}
-    {{- else }}{{ warnf "related %s %q in %s has no entry with a link in data/%s.yaml" $kind $id $.Path $kind }}{{ end -}}
+    {{- else if hugo.IsDevelopment }}{{ warnf "related %s %q in %s has no entry with a link in data/%s.yaml" $kind $id $.Path $kind }}{{ end -}}
   {{- end -}}
 {{- end -}}
 {{- with $out }}<aside class="related"><h2>Related</h2><ul>{{ range . }}<li><a href="{{ .url }}">{{ .title }}</a></li>{{ end }}</ul></aside>{{ end -}}

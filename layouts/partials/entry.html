@@ -1,6 +1,6 @@
 {{- $url := .RelPermalink -}}
 <article class="entry">
   <h3><a href="{{ $url }}">{{ .Title }}</a></h3>
-  {{ if not .Date.IsZero }}<div class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>{{ with .Params.kind }} · {{ . | humanize }}{{ end }}</div>{{ end }}
+  {{ if not .Date.IsZero }}<div class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>{{ with .Params.format }} · {{ . | humanize }}{{ end }}</div>{{ end }}
   <p>{{ with .Params.summary | default .Description }}{{ . | markdownify }}{{ else }}{{ .Summary | plainify | truncate 260 }}{{ end }}</p>
 </article>

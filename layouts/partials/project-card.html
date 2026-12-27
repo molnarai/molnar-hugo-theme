@@ -1,6 +1,7 @@
 <li class="card" data-kind="{{ .kind }}" id="{{ .id }}">
   <h3>{{ .title }}</h3>
-  <p>{{ .summary | markdownify }}</p>
+  {{ with .summary }}<p>{{ . | markdownify }}</p>{{ end }}
+  {{ with .todo }}{{ if hugo.IsDevelopment }}<p class="todo">TODO: {{ . }}</p>{{ else }}{{ warnf "TODO in data/projects.yaml, %s: %s" $.id . }}{{ end }}{{ end }}
   {{ with .tags }}<ul class="tags">{{ range . }}<li><span>{{ . }}</span></li>{{ end }}</ul>{{ end }}
   <div class="links">{{ with .status }}<span class="meta">{{ . | humanize }}</span>{{ end }}{{ range $k, $v := .links }}{{ with $v }}<a href="{{ . }}">{{ index (dict "repo" "Code" "demo" "Demo" "paper" "Paper" "docs" "Documentation") $k | default $k }}</a>{{ end }}{{ end }}</div>
 </li>

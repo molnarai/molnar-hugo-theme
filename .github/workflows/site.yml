@@ -1,0 +1,43 @@
+# Builds and deploys a site. Shared by every site repo, which only holds a few lines that call this file
+# (see molnar-site-template/.github/workflows/pages.yml).
+name: Build and deploy a site
+on:
+  workflow_call:
+    inputs:
+      source: { type: string, default: ".", description: "folder with hugo.toml" }
+      hugo_version: { type: string, default: "0.140.2" }
+defaults:
+  run: { shell: bash }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with: { fetch-depth: 0 }
+      - uses: actions/checkout@v6
+        with: { repository: molnarai/molnar-hugo-theme, path: .theme-tools }
+      - uses: actions/setup-go@v6
+        with: { go-version: stable, cache: false }
+      - name: Install Hugo
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/hugo.deb" "https://github.com/gohugoio/hugo/releases/download/v${{ inputs.hugo_version }}/hugo_extended_${{ inputs.hugo_version }}_linux-amd64.deb"
+          sudo dpkg -i "$RUNNER_TEMP/hugo.deb"
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Build
+        env: { HUGO_ENVIRONMENT: production, TZ: America/New_York }
+        run: |
+          cd "${{ inputs.source }}"
+          if [[ -f assets/publications.bib ]]; then python3 "$GITHUB_WORKSPACE/.theme-tools/tools/bib2json.py" assets/publications.bib > data/publications.json; fi
+          hugo --gc --minify --destination "$GITHUB_WORKSPACE/public" --baseURL "${{ steps.pages.outputs.base_url }}/"
+      - name: Check internal links
+        run: python3 .theme-tools/tools/check-links.py public "${{ steps.pages.outputs.base_path }}"
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: public }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
