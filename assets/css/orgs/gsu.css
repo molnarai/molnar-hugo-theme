@@ -1,26 +1,14 @@
-/* Georgia State University, Robinson College of Business. Tokens only, no structure.
-   Source: Robinson Brand Guidelines v2.1. White is the main surface, GSU Blue the main colour,
-   GSU Red only for small accents. Arial is the approved substitute for Sofia Pro. */
+/* Georgia State University, Robinson College of Business: colours and fonts of the class decks
+   (formerly static/css/reveal-robinson.css in each class site). Logos: data/orgs/gsu.yaml. */
 html[data-org="gsu"] {
-  --km-page: #ffffff;
-  --km-surface: #eff3fa;
-  --km-card: #ffffff;
-  --km-surface-hover: #dfe7f5;
-  --km-border: #cccccc;
-  --km-divider: #cccccc;
-  --km-text: #001f5b;
-  --km-text-muted: #5f6066;
-  --km-highlight: #0039a6;
-  --km-accent: #0039a6;
-  --km-accent-hover: #0071ce;
-  --km-on-accent: #ffffff;
-  --viz-1: #0039a6; --viz-2: #cc0000; --viz-3: #00aeef; --viz-4: #767679;
-  --brand-bar: 82px;
-  --brand-section: #0039a6;
-  --brand-on-section: #ffffff;
-  --brand-mark: #cc0000;
-  --brand-rule: #cc0000;
-  --brand-display-font: "Sofia Pro", Arial, Helvetica, sans-serif;
-  --brand-display-scale: 1;
-  --r-main-font: "Sofia Pro", Arial, Helvetica, sans-serif;
+  --km-page: #ffffff;  --km-surface: #f4f6f9;  --km-surface-hover: #eef3fa;  --km-card: #ffffff;
+  --km-border: #cccccc;  --km-divider: #cccccc;
+  --km-text: #333333;  --km-text-muted: #666666;
+  --km-highlight: #003478;                 /* GSU Blue */
+  --km-accent: #0056b3;  --km-accent-hover: #002255;  --km-on-accent: #ffffff;
+  --viz-1: #003478;  --viz-2: #cc0000;  --viz-3: #00aeef;  --viz-4: #767679;
+  --brand-mark: #cc0000;                   /* GSU Crimson */
+  --brand-mark-surface: #fff4f2;
+  --brand-section: #003478;  --brand-on-section: #ffffff;  --brand-on-section-muted: #c9d6e8;
+  --r-main-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }

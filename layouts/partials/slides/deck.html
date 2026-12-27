@@ -2,7 +2,7 @@
        diagrams work as on any other page. A horizontal rule (--- or ***) starts a new slide. */ -}}
 {{- $opt := merge site.Params.slides (.Params.reveal_hugo | default dict) (.Params.slides | default dict) -}}
 <!doctype html>
-<html lang="{{ site.Language.LanguageCode | default "en" }}" data-theme="light" data-org="{{ .Param "org" }}">
+<html lang="{{ site.Language.LanguageCode | default "en" }}" data-theme="{{ cond (eq $opt.theme "dark") "dark" "light" }}" data-org="{{ .Param "org" }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,9 +14,14 @@
 <link rel="stylesheet" href="{{ "lib/reveal/reset.css" | relURL }}">
 <link rel="stylesheet" href="{{ "lib/reveal/reveal.css" | relURL }}">
 {{- $files := slice "fonts" "km-tokens" "slides" "slide-shorthands" -}}
-{{- range $id, $_ := site.Data.orgs }}{{ if resources.Get (printf "css/orgs/%s.css" $id) }}{{ $files = $files | append (printf "orgs/%s" $id) }}{{ end }}{{ end }}
+{{- range $id, $_ := site.Data.orgs }}{{ range slice $id (printf "%s-dark" $id) }}{{ if resources.Get (printf "css/orgs/%s.css" .) }}{{ $files = $files | append (printf "orgs/%s" .) }}{{ end }}{{ end }}{{ end }}
 {{ partial "css.html" (dict "name" "slides" "files" $files) }}
 {{ with $opt.body_size }}<style>:root { --r-body-font-size: {{ . | safeCSS }}; --r-body-line-height: 1.6; }</style>{{ end }}
+{{- /* a site's or deck's own styles, last so that they win: `css` under `slides`, a path or a list, in assets/ or static/ */ -}}
+{{- $own := slice }}{{ with $opt.css }}{{ if reflect.IsSlice . }}{{ $own = . }}{{ else }}{{ $own = slice . }}{{ end }}{{ end }}
+{{- range $own }}
+<link rel="stylesheet" href="{{ with resources.Get . }}{{ (. | minify | fingerprint).RelPermalink }}{{ else }}{{ . | relURL }}{{ end }}">
+{{- end }}
 {{ partial "math-mermaid.html" . }}
 <script defer src="{{ "lib/reveal/reveal.js" | relURL }}"></script>
 {{ range slice "notes" "zoom" "search" }}<script defer src="{{ printf "lib/reveal/plugin/%s/%s.js" . . | relURL }}"></script>{{ end }}
@@ -25,19 +30,24 @@
 {{ if hugo.IsProduction }}{{ with site.Config.Services.GoogleAnalytics.ID }}{{ template "_internal/google_analytics.html" $ }}{{ end }}{{ end }}
 </head>
 <body class="deck">
-<div class="reveal">
+<div class="reveal{{ with $opt.class }} {{ . }}{{ end }}">
 <div class="slides">
 {{ partial "slides/sections.html" . }}
 </div>
-{{ with .Parent }}<a href="{{ .RelPermalink }}" class="deck-back">&#9664; {{ .LinkTitle | default "Back" }}</a>{{ end }}
-</div>
-<div class="brand-bar">
-  <div class="brand-mark">
+{{ with .Parent }}<a href="{{ .RelPermalink }}" class="back-to-index">&#9664; Slides</a>{{ end }}
+<div class="slide-footer">
+  <div class="footer-left">
   {{- range $id, $o := site.Data.orgs }}
     {{ with $o.logo }}<img data-org-only="{{ $id }}" src="{{ . | relURL }}" alt="{{ $o.logo_alt | default $o.name }}">{{ else }}<span class="wordmark" data-org-only="{{ $id }}"><span class="brand-logo" aria-hidden="true"></span>{{ $o.name }}</span>{{ end }}
   {{- end }}
   </div>
-  <div class="brand-footer">{{ with .Params.footer }}{{ . }}{{ else }}{{ .Title }}{{ end }}</div>
+  <div class="footer-right">
+  {{- $text := .Params.footer }}
+  {{- range $id, $o := site.Data.orgs }}
+    {{ with $o.logo_right }}<img data-org-only="{{ $id }}" src="{{ . | relURL }}" alt="{{ $o.logo_right_alt | default $o.name }}">{{ else }}<span data-org-only="{{ $id }}">{{ $text }}</span>{{ end }}
+  {{- end }}
+  </div>
+</div>
 </div>
 <script type="application/json" id="deck-options">{{ dict "width" $opt.width "height" $opt.height "transition" $opt.transition "slideNumber" $opt.slide_number "center" $opt.center "margin" $opt.margin | jsonify | safeJS }}</script>
 </body>

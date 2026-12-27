@@ -145,3 +145,38 @@ Paragraph 16 is here to fill the slide.
 Back in 10 minutes
 
 </div>
+
+---
+
+{{< slide class="title" background-color="#003478" >}}
+<div class="titlebox panel">
+<h1>Title Slide</h1>
+<h2>Over a dark colour or picture</h2>
+<p class="byline">Course · Session 1</p>
+</div>
+
+---
+
+<p class="dc-kicker">Process</p>
+
+## Boxes, Arrows, Terminal
+
+<div class="dc-flow"><div class="dc-node">Collect</div><div class="dc-arrow">→</div><div class="dc-node red">Check<div class="dc-owner">Data team</div></div><div class="dc-arrow">→</div><div class="dc-node dark">Report</div></div>
+<div class="dc-term"><span class="p">$</span> <span class="c">ls -l</span><br><span class="o">total 2</span> <span class="cm"># two files</span></div>
+<p class="dc-quote">A quote or a rule to remember.</p>
+
+---
+
+## Goal, Tasks, Steps
+
+<div class="dc-goal">Goal</div>
+<div class="dc-tasks"><div class="dc-task"><h4>Task A</h4><ul><li>step 1</li><li>step 2</li></ul></div><div class="dc-task"><h4>Task B</h4><ul><li>step 1</li></ul></div></div>
+<div class="dc-grid three"><div class="dc-card"><h3>Blue</h3><p>main</p></div><div class="dc-card red"><h3>Red</h3><p>warning</p></div><div class="dc-card green"><h3>Green</h3><p>good</p></div></div>
+
+---
+
+{{< slide class="fs60" >}}
+# Table and Drawing
+
+<table class="plain"><thead><tr><th>Level</th><th>Meaning</th></tr></thead><tbody><tr><td class="lv">High</td><td>act now</td></tr><tr><td class="lv">Low</td><td class="hl">watch</td></tr></tbody></table>
+<svg class="dg" viewBox="0 0 860 120"><rect class="bx" x="10" y="20" width="240" height="70" rx="6"/><text class="t-c t-b" x="130" y="62">Input</text><path class="ln" d="M250 55H610"/><rect class="bx-b" x="610" y="20" width="240" height="70" rx="6"/><text class="t-c t-w" x="730" y="62">Output</text></svg>

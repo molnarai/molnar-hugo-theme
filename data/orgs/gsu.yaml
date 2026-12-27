@@ -1,6 +1,6 @@
 name: Georgia State University, J. Mack Robinson College of Business
-footer: Georgia State University
-logo: orgs/gsu/logo.png
+logo: orgs/gsu/deck-left.png          # lower left of every slide
 logo_alt: "Georgia State University, J. Mack Robinson College of Business"
-favicon: orgs/gsu/favicon.ico
-light_only: true      # the lock-up has a white background, so slides stay light
+logo_right: orgs/gsu/deck-right.png   # lower right
+logo_right_alt: Robinson
+light_only: true      # the logos are made for a white page

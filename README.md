@@ -41,8 +41,9 @@ An organization sets the brand of slides and which organization-only content is 
 molnar.ai. Choice, in this order: `?org=gsu` in the address (remembered for the browser tab), `org` in the page's front
 matter, `params.org` of the site. `?org=none` forgets the choice.
 
-To add one: `data/orgs/<id>.yaml` (name, footer, logo), `assets/css/orgs/<id>.css` (tokens only, see `gsu.css`), and
-the logo in `static/orgs/<id>/`. This is presentation, not access control: hidden content is still in the page source.
+To add one: `data/orgs/<id>.yaml` (name, `logo` lower left, `logo_right` lower right), `assets/css/orgs/<id>.css`
+(colours and fonts only, see `gsu.css`), if wanted `assets/css/orgs/<id>-dark.css` (see `molnar-dark.css`), and the logos
+in `static/orgs/<id>/`. This is presentation, not access control: hidden content is still in the page source.
 
 ## Shorthands (pages and slides)
 
@@ -71,11 +72,22 @@ A deck is one Markdown file with `type: slides` (or the older `outputs = ["Revea
 | `{{% section %}}…{{% /section %}}` | vertical stack |
 | `{{< frag c="text" >}}`, `{{% fragment %}}…{{% /fragment %}}` | appears on the next click |
 
-Classes for cards, columns, flows, tables and text sizes: `assets/css/slide-shorthands.css`, shown in
-`exampleSite/content/slides/shorthands.md`. Use them, or tokens such as `var(--km-highlight)`, instead of fixed colours:
+Styles come in three layers: `assets/css/slides.css` (layout, in neutral greys), `slide-shorthands.css` (classes for cards,
+columns, processes, tables, terminal, drawings and text sizes, shown in `exampleSite/content/slides/shorthands.md`) and
+`orgs/<id>.css` (the brand). Use them, or tokens such as `var(--km-highlight)`, instead of fixed colours:
 a fixed colour stays the same in every brand. PDF: open `…/?print-pdf&org=gsu` and print.
 
-Front matter `slides: {width: , height: , transition: , body_size: }` sets options for a deck; `params.slides` for a site.
+Options, under `slides:` in the front matter of a deck or `params.slides` for a site (the deck's value replaces the site's):
+
+| Option | Result |
+|---|---|
+| `width`, `height`, `margin`, `center`, `transition`, `slide_number` | as in reveal.js |
+| `body_size: "20px"` | one fixed size for paragraphs and lists |
+| `theme: dark` | starts in the brand's dark variant, if it has one |
+| `class: "wide-code"` | variants for the whole deck: `wide-code`, `large-cards`, `side-by-side`, `code-nodes`, `kicker-h3`, `large-tables`, `fixed-tables` |
+| `css: css/my.css` | your own styles, loaded last; a path or a list, in `assets/` or `static/` |
+
+`custom_theme` under `[reveal_hugo]`, from the former class sites, is ignored: the brand comes from `org`.
 
 ## Scripts
 

@@ -69,7 +69,7 @@ const D = "/slides/shorthands/";
 const org = `document.documentElement.dataset.org`;
 const seen = t => `[...document.querySelectorAll("p,h2")].some(e => e.textContent.includes("${t}") && getComputedStyle(e).display !== "none" && !e.closest("[data-org-only],[data-org-not]")?.matches("[style*=none]") && (e.closest("[data-org-only],[data-org-not]") ? getComputedStyle(e.closest("[data-org-only],[data-org-not]")).display !== "none" : true))`;
 const heading = `getComputedStyle(document.querySelector(".reveal h1")).color`;
-const mark = `[...document.querySelectorAll("body > .brand-bar .brand-mark > *")].filter(e => getComputedStyle(e).display !== "none").map(e => e.dataset.orgOnly).join()`;
+const mark = `[...document.querySelectorAll(".reveal > .slide-footer .footer-left > *")].filter(e => getComputedStyle(e).display !== "none").map(e => e.dataset.orgOnly).join()`;
 
 check("site default org", ["features", "slides/shorthands"].every(p => readFileSync(join(work, "gsu", p, "index.html"), "utf8").includes('data-org="gsu"')));
 const features = readFileSync(join(site, "features/index.html"), "utf8");
@@ -99,7 +99,7 @@ await Promise.all([
     check("page gsu: no GSU branding", await js(`getComputedStyle(document.body).backgroundColor + getComputedStyle(document.querySelector("a")).color`) === bg);
     await open("/assignments/");
     check("assignments: status", await js(`document.querySelector("tbody").innerText`).then(t => /January 20, 2026 at 23:59\s+Posted/.test(t) && /2099 at 17:00\s+Preview/.test(t)));
-    await open("/slides/"); check("deck list", await js(`document.querySelectorAll(".deck-card").length`) === 3); await shot("deck-list");
+    await open("/slides/"); check("deck list", await js(`document.querySelectorAll(".deck-card").length`) === 4); await shot("deck-list");
   }),
   tab("phone", async ({ js, open, shot }) => {
     await open("/features/"); await shot("page-phone");
@@ -108,28 +108,29 @@ await Promise.all([
   tab("deck molnar", async ({ js, deck, shot, until }) => {
     await deck(D);
     check("deck: molnar mark", await js(mark) === "molnar", await js(mark));
-    check("deck: footer", await js(`document.querySelector(".brand-footer").textContent`) === "Shorthands | Péter Molnár");
+    check("deck: footer", await js(`document.querySelector(".reveal > .slide-footer .footer-right").innerText.trim()`) === "Shorthands | Péter Molnár");
     check("deck: other org's slide removed", !await js(`document.body.textContent.includes("ORG-SLIDE")`));
     check("deck: stack", await js(`document.querySelectorAll(".slides > section.stack > section").length`) === 2);
-    check("deck: slide count", await js(`document.querySelectorAll(".slides > section").length`) === 11, await js(`document.querySelectorAll(".slides > section").length`));
+    check("deck: slide count", await js(`document.querySelectorAll(".slides > section").length`) === 15, await js(`document.querySelectorAll(".slides > section").length`));
     check("deck: notes", await js(`document.querySelector("aside.notes strong")?.textContent`) === "S");
     check("deck: fragment", await js(`document.querySelectorAll(".fragment").length`) === 1);
     check("deck: math", await js(`!!document.querySelector(".reveal .katex")`)); check("deck: mermaid", await js(`!!document.querySelector(".reveal pre.mermaid svg")`));
     check("deck: diagram labels fit", await js(`Reveal.slide(5), [...document.querySelectorAll(".mermaid foreignObject")].filter(f => f.firstElementChild?.offsetWidth).every(f => f.firstElementChild.offsetWidth <= +f.getAttribute("width") + 1 && f.firstElementChild.offsetHeight <= +f.getAttribute("height") + 1)`));
     check("deck: no overflow", await js(`[...document.querySelectorAll(".slides section:not(.stack)")].every(s => s.scrollWidth <= 961)`));
     for (const [i, n] of [[0, "title"], [2, "section"], [3, "cards"], [4, "code"], [5, "diagram"], [8, "tall"], [9, "image"], [10, "break"]]) { await js(`Reveal.slide(${i})`); await new Promise(ok => setTimeout(ok, 350)); await shot("deck-molnar-" + n); }
-    check("deck: tall slide is fitted", await js(`Reveal.slide(8), Reveal.getCurrentSlide().getBoundingClientRect().height / Reveal.getScale() <= 702`)); await js(`Reveal.slide(10)`);
-    check("deck: no bar on pictures", await js(`getComputedStyle(document.querySelector("body > .brand-bar")).visibility`) === "hidden");
+    check("deck: arrows and number in the middle", await js(`[".controls", ".slide-number"].every(q => { const r = document.querySelector(".reveal > " + q).getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - innerWidth / 2) < 3; })`));
+    for (const [i, n] of [[11, "panel"], [12, "process"], [13, "tasks"], [14, "drawing"]]) { await js(`Reveal.slide(${i})`); await new Promise(ok => setTimeout(ok, 350)); await shot("deck-molnar-" + n); }
     // moving through the deck must not lose ?org= and ?theme=
     await deck(D + "?theme=light&org=molnar"); await js(`Reveal.slide(1)`); await until(`location.hash`);
     check("deck: slide address keeps the query", await js(`location.search + location.hash`) === "?theme=light&org=molnar#/1", await js(`location.href`));
   }),
   tab("deck gsu", async ({ js, deck, shot }) => {
     await deck(D + "?org=gsu");
-    check("gsu: GSU Blue heading", await js(heading) === "rgb(0, 57, 166)", await js(heading));
-    check("gsu: logo", await js(mark) === "gsu"); check("gsu: logo loaded and wide enough", await js(`document.querySelector(".brand-mark img").getBoundingClientRect().width >= 150`));
+    check("gsu: GSU Blue heading", await js(heading) === "rgb(0, 52, 120)", await js(heading));
+    check("gsu: logo", await js(mark) === "gsu"); check("gsu: both logos loaded", await js(`[...document.querySelectorAll(".reveal > .slide-footer img")].map(i => i.naturalWidth).join()`) === "308,226");
     check("gsu: slide shown", await js(`document.body.textContent.includes("ORG-SLIDE")`));
-    for (const [i, n] of [[0, "title"], [1, "text"], [2, "section"], [3, "cards"], [4, "code"], [5, "diagram"]]) { await js(`Reveal.slide(${i})`); await new Promise(ok => setTimeout(ok, 350)); await shot("deck-gsu-" + n); }
+    for (const [i, n] of [[0, "title"], [1, "text"], [2, "section"], [3, "cards"], [4, "code"], [5, "diagram"], [6, "stack"], [12, "panel"], [13, "process"], [14, "tasks"], [15, "drawing"]]) { await js(`Reveal.slide(${i})`); await new Promise(ok => setTimeout(ok, 350)); await shot("deck-gsu-" + n); }
+    check("gsu: logos are white on dark dividers", await js(`Reveal.slide(2), new Promise(ok => setTimeout(() => ok(getComputedStyle(document.querySelector(".reveal > .slide-footer img")).filter), 300))`).then(f => f.includes("invert")));
     await deck(D); check("choice is remembered", await js(org) === "gsu");
     await deck(D + "?org=bogus"); check("bogus is ignored", await js(org) === "gsu");
     await deck(D + "?org=none"); check("none clears", await js(org) === "molnar" && await js(`sessionStorage.getItem("org")`) === null);
@@ -148,16 +149,24 @@ await Promise.all([
     await s("Page.navigate", { url: base + D + "?org=gsu" }); await until(`window.orgAtCss`); check("org is set before any stylesheet", await js(`window.orgAtCss`) === "gsu");
   }),
   tab("late pictures", async ({ js, deck, shot }) => {
-    const box = `(() => { const s = Reveal.getCurrentSlide().getBoundingClientRect(), bar = document.querySelector("body > .brand-bar").getBoundingClientRect().top; return [s.top, s.bottom, bar].map(Math.round).join(" "); })()`;
     await deck("/slides/pictures/?org=gsu#/1"); await new Promise(ok => setTimeout(ok, 2000)); await shot("deck-gsu-picture");
-    const [top, bottom, bar] = (await js(box)).split(" ").map(Number);
-    check("late picture: slide stays above the bar", bottom <= bar + 1 && top >= 0, [top, bottom, bar]);
-    check("late picture: slide is centred", Math.abs(top - (bar - bottom)) < 40, [top, bottom, bar]);
+    const [top, below] = await js(`(() => { const r = Reveal.getCurrentSlide().getBoundingClientRect(); return [r.top, innerHeight - r.bottom]; })()`);
+    check("late picture: slide is centred", Math.abs(top - below) < 6, [top, below]);
+  }),
+  tab("neutral", async ({ js, deck, shot }) => {
+    await deck(D); await js(`document.documentElement.dataset.org = "none", Reveal.slide(3)`); await new Promise(ok => setTimeout(ok, 350)); await shot("deck-neutral");
+    check("neutral: readable without a brand", await js(heading) === "rgb(34, 34, 34)" && await js(`getComputedStyle(document.querySelector(".reveal")).color`) === "rgb(51, 51, 51)", await js(heading));
+  }),
+  tab("own styles", async ({ js, deck, shot }) => {
+    await deck("/slides/own-styles/"); await js(`Reveal.slide(1)`); await shot("deck-own");
+    check("own: css wins", await js(`getComputedStyle(document.querySelector(".reveal h2")).color`) === "rgb(122, 31, 162)");
+    check("own: deck class", await js(`document.querySelector(".reveal").classList.contains("wide-code")`));
+    check("own: dark by default", await js(`getComputedStyle(document.querySelector(".reveal-viewport")).backgroundColor`) === "rgb(0, 0, 0)");
   }),
   tab("print", async ({ js, deck, s, until }) => {
-    await s("Page.bringToFront"); await deck(D + "?print-pdf&org=gsu"); await until(`document.querySelector(".pdf-page .brand-bar")`, "print layout");
-    check("print: pages", await js(`document.querySelectorAll(".pdf-page").length`) === 13, await js(`document.querySelectorAll(".pdf-page").length`));
-    check("print: bar on plain pages only", await js(`document.querySelectorAll(".pdf-page .brand-bar").length`) === 10, await js(`document.querySelectorAll(".pdf-page .brand-bar").length`));
+    await s("Page.bringToFront"); await deck(D + "?print-pdf&org=gsu"); await until(`document.querySelector(".pdf-page .slide-footer")`, "print layout");
+    check("print: pages", await js(`document.querySelectorAll(".pdf-page").length`) === 17, await js(`document.querySelectorAll(".pdf-page").length`));
+    check("print: footer on every page", await js(`[...document.querySelectorAll(".pdf-page")].every(p => p.querySelectorAll(".slide-footer").length === 1)`));
     const pdf = await s("Page.printToPDF", { printBackground: true, preferCSSPageSize: true });
     check("print: a slightly too tall slide stays on one page", await js(`new Set([...document.querySelectorAll(".pdf-page")].map(p => p.clientHeight)).size`) === 1);
     writeFileSync(join(shots, "deck-gsu.pdf"), Buffer.from(pdf.data, "base64"));
@@ -165,10 +174,8 @@ await Promise.all([
 ]);
 // alone: print view needs drawing, which Chrome pauses in tabs behind others
 await tab("print pictures", async ({ js, deck, s, until }) => {
-  await s("Page.bringToFront"); await deck("/slides/pictures/?print-pdf&org=gsu"); await until(`document.querySelectorAll(".pdf-page .brand-bar").length === 2`, "print layout");
-  check("print: bar is visible after a picture", await js(`[...document.querySelectorAll(".pdf-page")].map(p => { const b = p.querySelector(".brand-bar"); return b ? getComputedStyle(b).visibility : "none"; }).join()`) === "none,visible,visible");
-  const gaps = await js(`[...document.querySelectorAll(".pdf-page:not(.bare)")].map(p => Math.round(p.querySelector(".brand-bar").getBoundingClientRect().top - p.querySelector("section").getBoundingClientRect().bottom)).join()`);
-  check("print: slides end above the bar", gaps !== "" && gaps.split(",").every(g => +g >= -1), gaps);
+  await s("Page.bringToFront"); await deck("/slides/pictures/?print-pdf&org=gsu"); await until(`document.querySelectorAll(".pdf-page .slide-footer").length === 3`, "print layout");
+  check("print: slides are inside their page", await js(`[...document.querySelectorAll(".pdf-page")].every(p => { const a = p.getBoundingClientRect(), b = p.querySelector("section").getBoundingClientRect(); return b.top >= a.top - 1 && b.bottom <= a.bottom + 1; })`));
   const pdf2 = await s("Page.printToPDF", { printBackground: true, preferCSSPageSize: true }); writeFileSync(join(shots, "deck-pictures.pdf"), Buffer.from(pdf2.data, "base64"));
 });
 ws.close(); proc.kill(); server.close();

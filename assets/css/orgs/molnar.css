@@ -1,0 +1,15 @@
+/* molnar.ai, light. The dark variant is in molnar-dark.css. */
+html[data-org="molnar"] {
+  --km-page: #ffffff;  --km-surface: #eef0f4;  --km-surface-hover: #e1e5ec;  --km-card: #ffffff;
+  --km-border: #c5cad3;  --km-divider: #c5cad3;
+  --km-text: #282c34;  --km-text-muted: #5f6673;
+  --km-highlight: #005a9e;
+  --km-accent: #0078d4;  --km-accent-hover: #106ebe;  --km-on-accent: #ffffff;
+  --brand-mark: #005a9e;  --brand-mark-surface: #daeff9;
+  --brand-rule: #0078d4;
+  --brand-section: #282c34;  --brand-on-section: #ffffff;  --brand-on-section-muted: #c5cad3;
+  --brand-display-font: 'Syncopate', sans-serif;  --brand-display-scale: .72;   /* Syncopate is wide */
+  --table-head: #e1e5ec;  --table-stripe: #f7f8fa;
+  --code-bg: #eef0f4;  --code-keyword: #005a9e;  --code-type: #6b3fa0;  --code-class: #6b3fa0;  --code-function: #7a5600;
+  --code-string: #1b6e3c;  --code-interpolation: #1b6e3c;  --code-number: #a8500f;  --code-comment: #5f6673;  --code-operator: #4a5160;
+}

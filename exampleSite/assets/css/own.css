@@ -1,0 +1,2 @@
+/* loaded last, so it wins over the theme: named under `slides: css` in own-styles.md */
+.reveal h2 { color: #7a1fa2; }

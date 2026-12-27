@@ -1,0 +1,16 @@
+/* molnar.ai, dark: ?theme=dark, the reader's saved choice, or `theme: dark` under `slides:` in a deck.
+   Only what differs from molnar.css. Paper stays light. */
+@media screen {
+  html[data-org="molnar"][data-theme="dark"] {
+    color-scheme: dark;
+    --km-page: #000000;  --km-surface: #282c34;  --km-surface-hover: #3d4451;  --km-card: #3d4451;
+    --km-border: #555555;  --km-divider: #666666;
+    --km-text: #ffffff;  --km-text-muted: #aaaaaa;
+    --km-highlight: #daeff9;
+    --brand-mark: #8cc8ff;  --brand-mark-surface: #1d3346;  --brand-ok: #6fd08c;
+    --brand-rule: #3987e5;
+    --table-head: #3d4451;  --table-stripe: #16181d;
+    --code-bg: #282c34;  --code-keyword: #8cc8ff;  --code-type: #d0b3f5;  --code-class: #d0b3f5;  --code-function: #dcc48c;
+    --code-string: #a5d6a7;  --code-interpolation: #a5d6a7;  --code-number: #f0b37e;  --code-comment: #b0b8c4;  --code-operator: #c5cad3;
+  }
+}
