@@ -52,6 +52,7 @@ the logo in `static/orgs/<id>/`. This is presentation, not access control: hidde
 | `{{< figure src="" alt="" caption="" width="" >}}` | picture |
 | `{{< podcast src="" title="" >}}`, `{{< video src="" title="" poster="" >}}` | player; a transcript is added if a `.md` file of the same name exists at the same address |
 | ` ```mermaid ` | diagram |
+| `<a class="button primary" href="…">…</a>` | link as a button |
 | `$…$`, `$$…$$` | math, with `math = true` in the page or site |
 | `{{< publication "helbing1995social" >}}` | reference from `data/publications.json` |
 | `{{< remote-markdown url="" >}}` | Markdown from another address |

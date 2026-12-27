@@ -73,6 +73,8 @@ const mark = `[...document.querySelectorAll("body > .brand-bar .brand-mark > *")
 check("site default org", ["features", "slides/shorthands"].every(p => readFileSync(join(work, "gsu", p, "index.html"), "utf8").includes('data-org="gsu"')));
 const features = readFileSync(join(site, "features/index.html"), "utf8");
 check("notebook names are links", ["01-intro", "02-next"].every(n => features.includes(`<a href="https://github.com/OWNER/REPO/blob/main/notebooks/${n}.ipynb"><code>notebooks/${n}.ipynb</code></a>`)));
+const milestone = readFileSync(join(site, "project/m01/index.html"), "utf8");
+check("milestone shows due date and description", milestone.includes("Due:") && milestone.includes("<p>Team roster and plan.</p>"));
 await Promise.all([
   tab("not found", async ({ js, open, shot }) => {
     await open("/no/such/page/");

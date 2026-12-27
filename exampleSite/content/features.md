@@ -25,6 +25,10 @@ def area(radius: float) -> float:
     return 3.14159 * radius ** 2
 ```
 
+Long names in code wrap on a phone: `python3 -m pytest test_tokenize.py::test_digits_are_stripped_from_every_token_in_the_corpus`
+
+<a class="button primary" href="#diagram">A link as a button</a>
+
 ## Diagram
 
 ```mermaid

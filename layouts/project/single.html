@@ -1,0 +1,7 @@
+{{ define "main" }}
+{{ partial "breadcrumbs.html" . }}
+<h1>{{ .Title }}</h1>
+{{ with .Params.due_date }}<p class="meta"><strong>Due:</strong> {{ . | time.Format "January 2, 2006" }}</p>{{ end }}
+{{ with .Description }}<p>{{ . | markdownify }}</p>{{ end }}
+{{ .Content }}
+{{ end }}
