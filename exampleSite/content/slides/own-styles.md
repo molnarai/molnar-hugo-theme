@@ -7,6 +7,7 @@ slides:
   css: css/own.css
   class: wide-code
   theme: dark
+  heading_size: 56px
 ---
 # Own Styles
 

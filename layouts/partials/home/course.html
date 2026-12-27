@@ -4,16 +4,19 @@
 {{ with .Params.podcasturl }}{{ partial "media.html" (dict "kind" "audio" "src" . "title" ($.Params.podcasttitle | default "Listen to the introduction")) }}{{ end }}
 {{ with .Params.description }}<div class="main-description">{{ . | markdownify }}</div>{{ end }}
 {{ with (index site.Data "schedule") }}
+{{- /* last column: assignments, or project milestones if the schedule has no assignments */ -}}
+{{- $assignments := where .records "Assignment" "not in" (slice nil "") }}{{ $milestones := where .records "Milestone" "not in" (slice nil "") }}
+{{- $last := cond (and (not $assignments) (gt (len $milestones) 0)) "Milestone" "Assignment" }}
 <h2>Schedule</h2>
 <table>
-  <thead><tr><th scope="col">Session</th><th scope="col">Date</th><th scope="col">Topic</th><th scope="col">In class</th><th scope="col">Assignment</th></tr></thead>
+  <thead><tr><th scope="col">Session</th><th scope="col">Date</th><th scope="col">Topic</th><th scope="col">In class</th><th scope="col">{{ cond (eq $last "Milestone") "Project milestone" "Assignment" }}</th></tr></thead>
   <tbody>
   {{ range .records }}
   {{ $topic := false }}{{ with .Session }}{{ with site.GetPage (printf "/topics/topic-%02d" (int .)) }}{{ $topic = . }}{{ end }}{{ end }}
   <tr><td>{{ .Session }}</td><td>{{ .Date }}</td>
     <td>{{ if $topic }}<a href="{{ $topic.RelPermalink }}">{{ .Topic }}</a>{{ else }}{{ .Topic }}{{ end }}</td>
     <td>{{ .InClass }}</td>
-    <td>{{ with .Assignment }}{{ $label := index (split . ".") 0 }}{{ $page := site.GetPage (printf "/assignments/assignment-%s" (substr $label -2)) }}{{ with $page }}<a href="{{ .RelPermalink }}">{{ $label }}</a>{{ else }}{{ $label }}{{ end }}{{ end }}</td></tr>
+    <td>{{ if eq $last "Milestone" }}{{ with .Milestone }}{{ index (split . ".") 0 }}{{ end }}{{ else }}{{ with .Assignment }}{{ $label := index (split . ".") 0 }}{{ $page := site.GetPage (printf "/assignments/assignment-%s" (substr $label -2)) }}{{ with $page }}<a href="{{ .RelPermalink }}">{{ $label }}</a>{{ else }}{{ $label }}{{ end }}{{ end }}{{ end }}</td></tr>
   {{ end }}
   </tbody>
 </table>

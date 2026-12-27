@@ -17,6 +17,7 @@
 {{- range $id, $_ := site.Data.orgs }}{{ range slice $id (printf "%s-dark" $id) }}{{ if resources.Get (printf "css/orgs/%s.css" .) }}{{ $files = $files | append (printf "orgs/%s" .) }}{{ end }}{{ end }}{{ end }}
 {{ partial "css.html" (dict "name" "slides" "files" $files) }}
 {{ with $opt.body_size }}<style>:root { --r-body-font-size: {{ . | safeCSS }}; --r-body-line-height: 1.6; }</style>{{ end }}
+{{ with $opt.heading_size }}<style>:root { --fs-heading: {{ . | safeCSS }}; }</style>{{ end }}
 {{- /* a site's or deck's own styles, last so that they win: `css` under `slides`, a path or a list, in assets/ or static/ */ -}}
 {{- $own := slice }}{{ with $opt.css }}{{ if reflect.IsSlice . }}{{ $own = . }}{{ else }}{{ $own = slice . }}{{ end }}{{ end }}
 {{- range $own }}

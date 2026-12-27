@@ -161,7 +161,7 @@ await Promise.all([
   tab("own styles", async ({ js, deck, shot }) => {
     await deck("/slides/own-styles/"); await js(`Reveal.slide(1)`); await shot("deck-own");
     check("own: css wins", await js(`getComputedStyle(document.querySelector(".reveal h2")).color`) === "rgb(122, 31, 162)");
-    check("own: deck class", await js(`document.querySelector(".reveal").classList.contains("wide-code")`));
+    check("own: deck class", await js(`document.querySelector(".reveal").classList.contains("wide-code") && getComputedStyle(document.documentElement).getPropertyValue("--fs-heading").trim() === "56px"`));
     check("own: dark by default", await js(`getComputedStyle(document.querySelector(".reveal-viewport")).backgroundColor`) === "rgb(0, 0, 0)");
   }),
   tab("print", async ({ js, deck, s, until }) => {

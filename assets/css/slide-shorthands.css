@@ -13,17 +13,19 @@
 .reveal .slides section.fs50 { font-size: .50em; }
 .reveal .slides section.fs48 { font-size: .48em; }
 .reveal .slides section.fs45 { font-size: .45em; }
-.reveal .slides section[class*="fs"] h1 { margin-bottom: .4em; font-size: 52px; }
+.reveal .slides section[class*="fs"] h1 { margin-bottom: .4em; font-size: var(--fs-heading, 52px); }
 
 /* section divider; its background is the brand's unless the slide sets one */
 .reveal .slides section.section { text-align: center; }
 .reveal .slides section.section h1 { margin: 0; color: var(--brand-on-section); font-size: calc(2.3em * var(--brand-display-scale)); }
+.reveal .slides section.section h1 .de { color: #97caeb; }   /* lighter part of a word */
 .reveal .slides section.section :is(h2, h3) { color: var(--brand-on-section-muted); }
 .reveal .slides section.section h3 { font-size: .8em; }
 .reveal .slides section.section p { margin-top: .7em; color: var(--brand-on-section-muted); font-size: .66em; }
 /* title slide over a dark picture or colour */
 .reveal .slides section.title h1 { margin: 0 0 .35em; color: #fff; font-size: 1.75em; line-height: 1.08; text-shadow: 0 2px 12px rgba(0, 0, 0, .35); }
 .reveal .slides section.title h2 { margin-top: 0; color: #9fc5e8; font-size: .9em; font-weight: 600; text-shadow: 0 2px 8px rgba(0, 0, 0, .45); }
+.reveal .slides section.title:has(.titlebox:not(.panel)) { text-align: left; }
 .reveal .slides section.title .titlebox { max-width: 82%; }
 .reveal .slides section.title .titlebox.panel { max-width: none; padding: 1.1em 1.4em 1.3em; border-radius: 10px; background: rgba(0, 18, 42, .62); text-align: center; }
 .reveal .slides section.title .panel h1 { margin-bottom: .15em; font-size: 1.95em; line-height: 1.2; }
@@ -171,10 +173,9 @@
 .reveal .dc-levels { width: 100%; margin-top: 10px; font-size: .55em; }
 .reveal .dc-levels td:first-child b { color: var(--km-highlight); }
 .reveal .dc-levels th:nth-child(2) { width: 34%; }
-.reveal table.plain { width: 100%; border: 0; }
-.reveal table.plain :is(th, td) { padding: .3em .5em; border: 0; border-bottom: 1px solid var(--km-border); background: none; vertical-align: top; }
+.reveal table.plain { width: 100%; }
+.reveal table.plain :is(th, td) { padding: .3em .5em; vertical-align: top; }
 .reveal table.plain th { border-bottom: 2px solid var(--km-highlight); color: var(--km-highlight); text-align: left; vertical-align: bottom; }
-.reveal table.plain tbody tr:nth-child(even) { background: none; }
 .reveal table.plain .c { text-align: center; }
 .reveal table.plain td.lv { color: var(--brand-mark); font-weight: 700; white-space: nowrap; }
 .reveal table.plain td.hl { background: var(--km-surface-hover); color: var(--km-highlight); font-weight: 600; }
@@ -224,8 +225,17 @@
 .reveal.wide-code .dc-code-lg pre { font-size: .58em; }
 /* an h3 above the h1 as its kicker */
 .reveal.kicker-h3 .slides section[class*="fs"] h3 { margin-bottom: .1em; color: var(--brand-mark); font-size: 26px; }
+/* 100 px more room for text, as in decks written for the first version of the layout: uses the margin at the right */
+.reveal.wide-text .slides section { box-sizing: content-box; }
+/* more air below the heading of a card */
+.reveal.airy-cards .card .hd { margin-bottom: .3em; }
 /* tables that do not shrink with the text of the slide */
 .reveal.large-tables table.plain { font-size: 1.1em; }
+/* tables with lines between rows only */
+.reveal.open-tables table.plain { border: 0; }
+.reveal.open-tables table.plain :is(th, td) { border-width: 0 0 1px; }
+.reveal.open-tables table.plain :is(th, tbody tr:nth-child(even)) { background: none; }
+.reveal.open-tables table.plain th { border-bottom-width: 2px; }
 .reveal.fixed-tables table.plain { font-size: calc(var(--r-main-font-size) * .6); }
 /* fewer, larger cards and smaller process boxes */
 .reveal.large-cards .dc-card { padding: 10px 16px; }

@@ -83,8 +83,9 @@ Options, under `slides:` in the front matter of a deck or `params.slides` for a 
 |---|---|
 | `width`, `height`, `margin`, `center`, `transition`, `slide_number` | as in reveal.js |
 | `body_size: "20px"` | one fixed size for paragraphs and lists |
+| `heading_size: "56px"` | size of the title on slides with a text size class such as `fs55` (52px) |
 | `theme: dark` | starts in the brand's dark variant, if it has one |
-| `class: "wide-code"` | variants for the whole deck: `wide-code`, `large-cards`, `side-by-side`, `code-nodes`, `kicker-h3`, `large-tables`, `fixed-tables` |
+| `class: "wide-code"` | variants for the whole deck: `wide-code`, `large-cards`, `side-by-side`, `code-nodes`, `kicker-h3`, `large-tables`, `fixed-tables`, `open-tables`, `airy-cards`, `wide-text` |
 | `css: css/my.css` | your own styles, loaded last; a path or a list, in `assets/` or `static/` |
 
 `custom_theme` under `[reveal_hugo]`, from the former class sites, is ignored: the brand comes from `org`.
