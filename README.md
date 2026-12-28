@@ -43,6 +43,8 @@ name in `assets/imgs/brands` (github, linkedin, medium, ...):
     icon = "github"
 ```
 
+The menu folds into a button in windows up to 60rem wide; a menu of seven entries or more already up to 69rem.
+
 ## Releasing
 
 Run the tests, commit, then tag: `git tag v1.1.0 && git push --tags`. Use a new minor version for features. The

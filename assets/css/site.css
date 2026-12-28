@@ -182,6 +182,13 @@ html:has(.kind-hub) { --km-header-h: 4rem; --footer-h: 2.5rem; scroll-padding: c
   .kind-hub .site-footer { justify-content: center; padding-block: .3rem; }
   .kind-hub .footer-note, .kind-hub .updated { display: none; }   /* a bar in view all the time has to stay low */
 }
+@media (max-width: 69rem) {   /* seven entries or more need more room: they fold into the Menu button earlier */
+  .app-header:has(#site-menu > li:nth-child(7)) .nav-toggle { display: inline-block; order: 1; }
+  .app-header:has(#site-menu > li:nth-child(7)) .site-nav { display: contents; }
+  .app-header:has(#site-menu > li:nth-child(7)) .site-nav ul { display: none; order: 2; flex-basis: 100%; flex-direction: column; }
+  .app-header:has(#site-menu > li:nth-child(7)) .nav-toggle[aria-expanded="true"] + ul { display: flex; }
+  .app-header:has(#site-menu > li:nth-child(7)) .segmented { margin-left: auto; }
+}
 @media (max-width: 30rem) { .kind-hub .site-footer ul { column-gap: .75rem; } .kind-hub .site-footer .brand-icon { margin-right: .25em; } }
 @media (max-width: 24rem) { .kind-hub .brand { gap: 7px; font-size: 1rem; } .kind-hub .brand-logo { width: 28px; height: 28px; } .kind-hub .app-header { column-gap: .5rem; } }   /* one line on small phones */
 @media print { .kind-hub .app-header { position: static; } }
