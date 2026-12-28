@@ -1,0 +1,7 @@
+{{- /* (dict "entry" .. "image" <address of the topic's picture, if the entry has none>) */ -}}
+{{- $image := .entry.image | default .image -}}
+{{- with .entry -}}
+{{- $pic := dict "id" .id "width" 640 "height" 426 -}}
+{{- if site.Params.catalogs }}{{ $pic = merge $pic (dict "url" $image) }}{{ end -}}
+<li class="card">{{ if site.Params.pictures }}{{ partial "picture.html" $pic }}{{ end }}<h3><a href="{{ .url }}">{{ .title }}</a></h3><p>{{ .summary }}</p>{{ if ne .kind "module" }}{{ with .topics }}<ul class="tags">{{ range . }}<li><span>{{ . }}</span></li>{{ end }}</ul>{{ end }}{{ end }}</li>
+{{- end -}}

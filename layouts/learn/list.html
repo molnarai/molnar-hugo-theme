@@ -1,5 +1,15 @@
 {{ define "main" }}
 <h1>{{ .Title }}</h1>
 {{ .Content }}
-<ul class="grid">{{ range site.Data.modules }}<li class="card">{{ if site.Params.pictures }}{{ partial "picture.html" (dict "id" .id "width" 640 "height" 426) }}{{ end }}<h3><a href="{{ .url }}">{{ .title }}</a></h3><p>{{ .summary }}</p>{{ with .topics }}<ul class="tags">{{ range . }}<li><span>{{ . }}</span></li>{{ end }}</ul>{{ end }}</li>{{ end }}</ul>
+{{ $c := partialCached "catalog.html" . }}
+{{ $modules := where $c.entries "kind" "module" }}
+{{ $others := where $c.entries "kind" "ne" "module" }}
+{{ with $others }}{{ if $modules }}<h2 id="tutorials">Tutorials</h2>{{ end }}
+<ul class="grid">{{ range . }}{{ partial "catalog-card.html" (dict "entry" .) }}{{ end }}</ul>{{ end }}
+{{ range $t := $c.topics }}
+{{ $in := slice }}{{ range $modules }}{{ if and (eq (index .topics 0) $t.id) (ne .status "archived") }}{{ $in = $in | append . }}{{ end }}{{ end }}
+{{ with $in }}<h2 id="{{ $t.id }}">{{ $t.title }}</h2>
+{{ with $t.text }}<p>{{ . | markdownify }}</p>{{ end }}
+<ul class="grid">{{ range . }}{{ partial "catalog-card.html" (dict "entry" . "image" $t.image) }}{{ end }}</ul>{{ end }}
+{{ end }}
 {{ end }}

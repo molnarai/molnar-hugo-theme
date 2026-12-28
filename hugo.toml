@@ -12,6 +12,7 @@
   # backdrop = "rainbow"   # muted concentric bands behind the page
   pictures = false    # hub: pictures on tiles and cards, from assets/imgs/tiles/<id>.png
   numbered = false    # tutorial: chapter numbers in the navigation
+  # catalogs = ["https://modules.molnar.ai/"]   # hub: sites whose catalog.json fills the Learn page
   # notebooks_url = "https://github.com/OWNER/REPO/blob/main/notebooks"   # link `name.ipynb` to the notebook
   home_url = "https://www.molnar.ai/"
   modules_url = "https://modules.molnar.ai/"   # for pages with `module: <slug>`
@@ -28,7 +29,7 @@
   mediaType = "text/html"
   isHTML = true
 
-# modules site: outputs.home = ["html", "catalog"] publishes /catalog.json
+# modules sites and tutorials: "catalog" in outputs.home publishes /catalog.json
 [outputFormats.Catalog]
   baseName = "catalog"
   mediaType = "application/json"

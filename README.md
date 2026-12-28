@@ -126,6 +126,25 @@ A course links to a module with a page that has no text, only front matter: `tit
 `module: docker-desktop` (or `module: unix-command-line/01-overview` for a lesson). Lists link straight to the module, and the
 page's own address forwards there, so a former post keeps its address.
 
+## Learn page: catalogs of modules and tutorials
+
+Every modules site and tutorial describes itself in `/catalog.json` (`"catalog"` in `home` under `[outputs]`), with the address of
+a tile picture. The hub lists the sites, and its Learn page collects titles, summaries and pictures while it is built:
+
+```toml
+[params]
+  catalogs = ["https://git-tutorial.molnar.ai/", "https://modules.molnar.ai/"]
+```
+
+Tutorials come first, then the modules by topic. Nothing is loaded from other sites in the browser. If a site cannot be reached,
+the build stops and the page online stays as it is (the local preview warns and leaves the site out). To pick up changes, the hub has
+to be rebuilt, for example every night (`schedule` in its workflow). Without `catalogs` the page uses `data/modules.yaml`.
+
+| Site | Describes itself in | Tile picture (png, jpg or webp, 3:2) |
+|---|---|---|
+| Tutorial | `[params.catalog]` in `hugo.toml`: `id`, `summary`, `topics` | `assets/imgs/tiles/<id>.png` |
+| Modules | front matter of each module | `cover_image: assets/cover.png` in the module; without one, the picture of its first topic, `assets/imgs/tiles/<topic>.png` |
+
 ## Class schedule on the home page
 
 `data/schedule.json` holds `records` with `Session`, `Topic`, `InClass`, `Assignment` or `Milestone`, and either `Date` or one

@@ -1,11 +1,36 @@
-{{- /* catalog.json of the modules site, for the Learn page and the courses */ -}}
-{{- $out := slice -}}
-{{- range .Sections.ByTitle -}}
-  {{- $m := dict "id" .Section "title" .Title "url" (.Params.external_url | default .Permalink) -}}
-  {{- $p := .Params -}}
-  {{- range $k := slice "summary" "status" "version" "updated" "authors" "level" "duration_minutes" "topics" "license" "used_in" "external" -}}
-    {{- with index $p $k }}{{ $m = merge $m (dict $k .) }}{{ end -}}
+{{- /* catalog.json: what this site offers, for the Learn page of the main site and for the courses.
+       A modules site lists its modules and their topics, a tutorial lists itself (params.catalog).
+       "image" is the entry's own tile picture; the picture of a topic stands in for modules without one. */ -}}
+{{- $out := slice -}}{{- $topics := slice -}}
+{{- $keys := slice "summary" "status" "version" "updated" "authors" "level" "duration_minutes" "topics" "license" "used_in" "external" -}}
+{{- if eq site.Params.kind "tutorial" -}}
+  {{- with site.Params.catalog -}}
+    {{- $p := . -}}
+    {{- $m := dict "kind" "tutorial" "id" .id "title" (.title | default site.Title) "url" site.Home.Permalink -}}
+    {{- range $k := $keys }}{{ with index $p $k }}{{ $m = merge $m (dict $k .) }}{{ end }}{{ end -}}
+    {{- with partial "catalog-image.html" (dict "file" (resources.GetMatch (printf "imgs/tiles/%s.*" .id))) }}{{ $m = merge $m (dict "image" .) }}{{ end -}}
+    {{- $out = $out | append $m -}}
+  {{- else }}{{ errorf "catalog.json of a tutorial needs [params.catalog] with id, summary and topics" }}{{ end -}}
+{{- else -}}
+  {{- $first := slice -}}
+  {{- range .Sections.ByTitle -}}
+    {{- $p := .Params -}}
+    {{- $m := dict "kind" "module" "id" .Section "title" .Title "url" (.Params.external_url | default .Permalink) -}}
+    {{- range $k := $keys }}{{ with index $p $k }}{{ $m = merge $m (dict $k .) }}{{ end }}{{ end -}}
+    {{- $page := . -}}
+    {{- with .Params.cover_image -}}
+      {{- $name := . -}}
+      {{- with $page.Resources.Get $name }}{{ $m = merge $m (dict "image" (partial "catalog-image.html" (dict "file" .))) }}{{ else }}{{ errorf "%s: cover_image %s is missing" $page.Path $name }}{{ end -}}
+    {{- end -}}
+    {{- $first = $first | append (index (.Params.topics | default slice) 0) -}}
+    {{- $out = $out | append $m -}}
   {{- end -}}
-  {{- $out = $out | append $m -}}
+  {{- range site.Data.tags -}}
+    {{- if in $first .id -}}
+      {{- $t := . -}}
+      {{- with partial "catalog-image.html" (dict "file" (resources.GetMatch (printf "imgs/tiles/%s.*" .id))) }}{{ $t = merge $t (dict "image" .) }}{{ end -}}
+      {{- $topics = $topics | append $t -}}
+    {{- end -}}
+  {{- end -}}
 {{- end -}}
-{{- dict "version" 1 "modules" $out | jsonify -}}
+{{- dict "version" 1 "topics" $topics "modules" $out | jsonify -}}

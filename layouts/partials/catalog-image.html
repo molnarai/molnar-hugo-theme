@@ -1,0 +1,6 @@
+{{- /* Address of a tile picture, cropped to 3:2 for other sites: (dict "file" <resource or nil>) */ -}}
+{{- $url := "" -}}
+{{- with .file -}}
+  {{- if in (slice "png" "jpeg" "webp") .MediaType.SubType }}{{ $url = (.Fill "960x640 webp q85").Permalink }}{{ else }}{{ errorf "tile picture %s: use png, jpg or webp" .Name }}{{ end -}}
+{{- end -}}
+{{- return $url -}}

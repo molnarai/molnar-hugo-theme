@@ -1,5 +1,5 @@
 // Browser test of the example site: node test/smoke.mjs   (Node 22+, Chrome; writes test/screenshots/)
-import { execFileSync, spawn } from "node:child_process";
+import { execFile, execFileSync, spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -82,6 +82,23 @@ check("site default org", ["features", "slides/shorthands"].every(p => readFileS
   check("modules: next lesson", first.includes('href="/sample/02-second/">Next: Second'));
   const catalog = JSON.parse(page("catalog.json")).modules;
   check("modules: catalog", catalog.length === 2 && catalog[0].id === "sample" && catalog[0].used_in[0] === "c1", JSON.stringify(catalog));
+}
+{
+  // the Learn page of the hub collects catalog.json and the pictures of the modules site and of a tutorial while it is built
+  const files = createServer((q, r) => { const f = join(work, q.url); existsSync(f) ? r.writeHead(200, { "content-type": { ".json": "application/json", ".webp": "image/webp" }[extname(f)] ?? "text/html" }).end(readFileSync(f)) : r.writeHead(404).end(); });
+  await new Promise(ok => files.listen(0, "127.0.0.1", ok));
+  const at = `http://127.0.0.1:${files.address().port}`;
+  const build = (name, to, ...more) => new Promise(ok => execFile("hugo", ["--source", join(root, "test", name), "--destination", join(work, to), "--baseURL", `${at}/${to}/`, "--panicOnWarning", ...more], (e, out, err) => ok(e ? out + err : "")));
+  const made = (await Promise.all([build("modules", "catalog-modules"), build("tutorial", "catalog-tutorial")])).join("");
+  const sites = (...n) => { const f = join(work, n.join("+") + ".toml"); writeFileSync(f, `params.catalogs = ${JSON.stringify(n.map(x => `${at}/${x}/`))}`); return ["--config", `${join(root, "test/hub/hugo.toml")},${f}`]; };
+  const failed = await build("hub", "hub", ...sites("catalog-tutorial", "catalog-modules")), gone = await build("hub", "hub-gone", ...sites("catalog-tutorial", "nowhere"));
+  check("learn: builds", !made && !failed, made + failed);
+  const learn = failed ? "" : readFileSync(join(work, "hub/learn/index.html"), "utf8"), pics = [...learn.matchAll(/class="?picture"? src="?([^" >]+)/g)].map(m => m[1]);
+  check("learn: tutorials, then modules by topic", learn.indexOf('id="tutorials"') < learn.indexOf("A sample tutorial.") && learn.indexOf("A sample tutorial.") < learn.indexOf('id="tools"') && learn.indexOf('id="tools"') < learn.indexOf("A sample module.") && learn.includes(`href="${at}/catalog-modules/sample/"`) && learn.includes(`href="${at}/catalog-tutorial/"`), learn);
+  check("learn: own pictures and the topic's, served by the hub", pics.length === 3 && new Set(pics).size === 3 && pics.every(p => p.startsWith("/hub/") && existsSync(join(work, p))), pics);
+  check("learn: related modules", !failed && readFileSync(join(work, "hub/post/index.html"), "utf8").includes(`href="${at}/catalog-modules/single/"`));
+  check("learn: a missing catalog stops the build", gone.includes("nowhere/catalog.json: not found"), gone);
+  files.close();
 }
 {
   const moved = readFileSync(join(site, "blog/moved/index.html"), "utf8"), list = readFileSync(join(site, "blog/index.html"), "utf8"), to = "https://modules.molnar.ai/docker-desktop/";

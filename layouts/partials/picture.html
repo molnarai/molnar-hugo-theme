@@ -1,7 +1,15 @@
-{{- /* The picture of a tile or card: assets/imgs/tiles/<id>.png (or .jpg, .webp), resized. Until the file exists, a
-       placeholder in the colours of the backdrop; the local preview also names the missing file.
+{{- /* The picture of a tile or card, resized: from another site (url, may be empty) or assets/imgs/tiles/<id>.png (or .jpg, .webp).
+       Until there is one, a placeholder in the colours of the backdrop; the local preview also names the missing file.
        (dict "id" "git" "width" 640 "height" 426) */ -}}
-{{- with resources.GetMatch (printf "imgs/tiles/%s.*" .id) -}}
+{{- $file := false -}}
+{{- if not (isset . "url") }}{{ $file = resources.GetMatch (printf "imgs/tiles/%s.*" .id) }}{{ end -}}
+{{- with .url -}}
+  {{- $url := . -}}
+  {{- with resources.GetRemote . -}}
+    {{- with .Err }}{{ errorf "%s: %v" $url . }}{{ else }}{{ $file = . | resources.Copy (printf "imgs/tiles/%s" (path.Base $url)) }}{{ end -}}
+  {{- else }}{{ errorf "%s: not found" $url }}{{ end -}}
+{{- end -}}
+{{- with $file -}}
 {{- $p := .Fill (printf "%dx%d webp q82" $.width $.height) -}}
 <img class="picture" src="{{ $p.RelPermalink }}" alt="" width="{{ $.width }}" height="{{ $.height }}" loading="lazy">
 {{- else -}}

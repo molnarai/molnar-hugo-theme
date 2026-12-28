@@ -1,0 +1,24 @@
+{{- /* Tutorials and modules, collected while the site is built: params.catalogs lists the sites, each publishes
+       catalog.json. Returns (dict "entries" .. "topics" ..). A site that cannot be reached stops the build, so that the
+       page online stays as it is; the local preview only warns. Without params.catalogs: data/modules.yaml. */ -}}
+{{- $entries := slice -}}{{- $topics := slice -}}
+{{- with site.Params.catalogs -}}
+  {{- range . -}}
+    {{- $url := printf "%s/catalog.json" (strings.TrimSuffix "/" .) -}}
+    {{- $problem := "" -}}
+    {{- /* the key asks for a fresh copy every hour; Hugo would keep the first one for good */ -}}
+    {{- with resources.GetRemote $url (dict "key" (printf "%s %s" $url (now.Format "2006-01-02T15"))) -}}
+      {{- with .Err }}{{ $problem = . }}{{ else -}}
+        {{- $c := .Content | transform.Unmarshal -}}
+        {{- if ne (int $c.version) 1 }}{{ $problem = "unknown version" }}{{ else -}}
+          {{- range $c.modules }}{{ $entries = $entries | append . }}{{ end -}}
+          {{- range $c.topics }}{{ $topics = $topics | append . }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- else }}{{ $problem = "not found" }}{{ end -}}
+    {{- with $problem }}{{ if hugo.IsDevelopment }}{{ warnf "%s: %v" $url . }}{{ else }}{{ errorf "%s: %v" $url . }}{{ end }}{{ end -}}
+  {{- end -}}
+{{- else -}}
+  {{- $entries = site.Data.modules | default slice -}}
+{{- end -}}
+{{- return dict "entries" $entries "topics" $topics -}}
