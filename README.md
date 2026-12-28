@@ -29,6 +29,20 @@ look for its styles below the wrong address.
 A course can keep its version for a whole term. With this folder next to the site's folder, `./site serve` uses it
 directly, so a change here is visible at once.
 
+## Icons in the menu
+
+A menu entry can show a logo in place of its name; the name stays as the tooltip and for screen readers. `icon` is a file
+name in `assets/imgs/brands` (github, linkedin, medium, ...):
+
+```toml
+[[menu.main]]
+  name = "GitHub"
+  url = "https://github.com/OWNER/REPO"
+  weight = 9
+  [menu.main.params]
+    icon = "github"
+```
+
 ## Releasing
 
 Run the tests, commit, then tag: `git tag v1.1.0 && git push --tags`. Use a new minor version for features. The
