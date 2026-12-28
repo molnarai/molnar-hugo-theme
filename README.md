@@ -43,7 +43,7 @@ name in `assets/imgs/brands` (github, linkedin, medium, ...):
     icon = "github"
 ```
 
-The menu folds into a button in windows up to 60rem wide; a menu of seven entries or more already up to 69rem.
+The menu folds into a button in windows up to 60rem wide; a menu of six entries (except on the hub) already up to 63.5rem, seven or more up to 69rem.
 
 ## Releasing
 

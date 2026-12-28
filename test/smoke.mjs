@@ -231,16 +231,16 @@ await Promise.all([
   }),
 ]);
 // alone: print view needs drawing, which Chrome pauses in tabs behind others
-// a long menu folds into the Menu button before it would need a second line; a menu of six entries stays as it is
-for (const [width, count, folded] of [[970, 7, true], [1024, 7, true], [1104, 7, true], [1105, 7, false], [1280, 7, false], [1024, 6, false], [960, 6, true]])
-  await tab(`menu of ${count} at ${width}`, async ({ js, open }) => {
+// a long menu folds into the Menu button before it would need a second line; so does a menu of six, a little later
+await Promise.all([[970, 7, true], [1024, 7, true], [1104, 7, true], [1105, 7, false], [1280, 7, false], [1024, 6, false], [1017, 6, false], [1016, 6, true], [961, 6, true], [960, 6, true]].map(([width, count, folded]) =>
+  tab(`menu of ${count} at ${width}`, async ({ js, open }) => {
     await open("/features/");
-    await js(`document.querySelector("#site-menu").innerHTML = ["Home", "Topics", "Presentations", "Homework", "<b>Tutorials &amp; Readings</b>", "LiveSynthesis", '<svg class="brand-icon" viewBox="0 0 24 24"></svg>'].filter(t => ${count} === 7 || t !== "LiveSynthesis").map(t => "<li><a href='#'>" + t + "</a></li>").join(""); document.querySelector(".app-header .site").textContent = "IFI 8410"`);
+    await js(`document.querySelector("#site-menu").innerHTML = ["Home", "Topics", "Presentations", "Homework", "<b>Tutorials &amp; Readings</b>", "LiveSynthesis", '<svg class="brand-icon" viewBox="0 0 24 24"></svg>'].filter(t => ${count} === 7 || t !== "LiveSynthesis").map(t => "<li><a href='#'>" + t + "</a></li>").join(""); document.querySelector(".app-header .site").textContent = "${count === 7 ? "IFI 8410" : "EMBA 8160"}"`);
     const state = () => js(`(() => { const shown = q => document.querySelector(q).getClientRects().length > 0; return { button: shown(".nav-toggle"), list: shown("#site-menu"), height: document.querySelector(".app-header").offsetHeight }; })()`);
     const now = await state();
     check(`menu of ${count} at ${width}: ${folded ? "folded" : "in the bar"}, one line`, now.button === folded && now.list === !folded && now.height < 60, JSON.stringify(now));
     if (folded) { await js(`document.querySelector(".nav-toggle").click()`); const opened = await state(); check(`menu of ${count} at ${width}: opens`, opened.list && opened.height > 200, JSON.stringify(opened)); }
-  }, [width, 700]);
+  }, [width, 700])));
 
 await tab("print pictures", async ({ js, deck, s, until }) => {
   await s("Page.bringToFront"); await deck("/slides/pictures/?print-pdf&org=gsu"); await until(`document.querySelectorAll(".pdf-page .slide-footer").length === 3`, "print layout");
