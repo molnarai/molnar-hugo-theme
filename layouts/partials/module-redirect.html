@@ -1,0 +1,13 @@
+{{- $url := partial "module-url.html" . -}}
+<!doctype html>
+<html lang="{{ site.Language.LanguageCode | default "en" }}">
+<head>
+<meta charset="utf-8">
+<title>{{ .Title }}</title>
+<link rel="canonical" href="{{ $url }}">
+<meta name="robots" content="noindex">
+<script>location.replace({{ $url }} + location.search + location.hash);</script>
+<meta http-equiv="refresh" content="0; url={{ $url }}">
+</head>
+<body><p>This page has moved: <a href="{{ $url }}">{{ .Title }}</a></p></body>
+</html>

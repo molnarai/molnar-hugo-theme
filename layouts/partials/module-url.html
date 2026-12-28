@@ -1,0 +1,2 @@
+{{- /* `module: docker-desktop` or `module: unix-command-line/01-overview` in the front matter: the page is only a link */ -}}
+{{- return printf "%s/%s/" (strings.TrimSuffix "/" site.Params.modules_url) (strings.Trim .Params.module "/") -}}

@@ -83,6 +83,11 @@ check("site default org", ["features", "slides/shorthands"].every(p => readFileS
   const catalog = JSON.parse(page("catalog.json")).modules;
   check("modules: catalog", catalog.length === 2 && catalog[0].id === "sample" && catalog[0].used_in[0] === "c1", JSON.stringify(catalog));
 }
+{
+  const moved = readFileSync(join(site, "blog/moved/index.html"), "utf8"), list = readFileSync(join(site, "blog/index.html"), "utf8"), to = "https://modules.molnar.ai/docker-desktop/";
+  check("module link: forwards", moved.includes(`url=${to}`) && !moved.includes("app-header") && existsSync(join(site, "resources/docker/index.html")), moved);
+  check("module link: list", list.includes(`href="${to}"`) && list.includes("Now a module.") && !list.includes('href="/blog/moved/"'));
+}
 const features = readFileSync(join(site, "features/index.html"), "utf8");
 check("notebook names are links", ["01-intro", "02-next"].every(n => features.includes(`<a href="https://github.com/OWNER/REPO/blob/main/notebooks/${n}.ipynb"><code>notebooks/${n}.ipynb</code></a>`)));
 const milestone = readFileSync(join(site, "project/m01/index.html"), "utf8");

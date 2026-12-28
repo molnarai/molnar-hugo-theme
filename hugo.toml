@@ -14,6 +14,7 @@
   numbered = false    # tutorial: chapter numbers in the navigation
   # notebooks_url = "https://github.com/OWNER/REPO/blob/main/notebooks"   # link `name.ipynb` to the notebook
   home_url = "https://www.molnar.ai/"
+  modules_url = "https://modules.molnar.ai/"   # for pages with `module: <slug>`
   [params.slides]
     width = 960
     height = 700

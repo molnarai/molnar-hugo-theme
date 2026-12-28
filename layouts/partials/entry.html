@@ -1,4 +1,4 @@
-{{- $url := .RelPermalink -}}
+{{- $url := .RelPermalink -}}{{- if .Params.module }}{{ $url = partial "module-url.html" . }}{{ end -}}
 <article class="entry">
   <h3><a href="{{ $url }}">{{ .Title }}</a></h3>
   {{ if not .Date.IsZero }}<div class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>{{ with .Params.format }} · {{ . | humanize }}{{ end }}</div>{{ end }}

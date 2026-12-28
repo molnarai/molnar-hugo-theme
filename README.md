@@ -122,6 +122,10 @@ Markdown files its lessons, `exercises/` its exercises. Pictures (Markdown or `f
 module's folder, also in lessons; pictures are shrunk to WebP. The home page groups the modules by their first topic, in the order of
 `data/tags.yaml`. `home = ["html", "catalog"]` under `[outputs]` publishes `catalog.json`.
 
+A course links to a module with a page that has no text, only front matter: `title`, `description`, `weight` and
+`module: docker-desktop` (or `module: unix-command-line/01-overview` for a lesson). Lists link straight to the module, and the
+page's own address forwards there, so a former post keeps its address.
+
 ## Class schedule on the home page
 
 `data/schedule.json` holds `records` with `Session`, `Topic`, `InClass`, `Assignment` or `Milestone`, and either `Date` or one
