@@ -173,27 +173,12 @@ html:has(.kind-hub) { --km-header-h: 4rem; --footer-h: 2.5rem; scroll-padding: c
 }
 @media print { .kind-hub .app-header { position: static; } }
 
-/* hub's home page: the panel in the middle, topics and projects beside it on the backdrop, as small cards */
-.kind-hub .home-hub { display: grid; gap: 1.5rem; max-width: 2200px; margin: 1.5rem auto; padding: 0 clamp(.75rem, 3vw, 48px); border-radius: 0; background: none; }
-.home-hub > * { max-width: none; min-width: 0; }
-.home-main { padding: 1.75rem 2.5rem 2.5rem; border-radius: 8px; background: var(--arc-panel); }
-.home-main > .band > :is(p, ul) { max-width: 46rem; }
-.kind-hub .home-side h2 { margin: .25rem 0 .75rem; color: var(--arc-text); }
-.home-side > p { margin: .75rem 0 0; }
-.home-side > p a { color: var(--arc-text); }
-.rows { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
-.row { display: flex; gap: .9rem; padding: .75rem; border-radius: 6px; background: var(--km-card); box-shadow: 0 2px 6px var(--km-edge-shadow); }
-.row p { margin: 0; color: var(--km-pill-text); font-size: var(--fs-small); line-height: 1.45; }
-.row .picture { flex: none; align-self: start; width: 5.5rem; aspect-ratio: 1; border-radius: 4px; }
-@media (max-width: 60rem) { .home-main { padding: 1.25rem 1.1rem 1.5rem; } }
-@media (min-width: 60.01rem) {
-  .kind-hub .home-hub { grid-template-columns: minmax(0, 1fr) 19rem; grid-template-rows: auto 1fr; align-items: start; }
-  .home-main { grid-column: 1; grid-row: 1 / 3; }
-}
-@media (min-width: 80rem) {
-  .kind-hub .home-hub { grid-template-columns: 19rem minmax(0, 1fr) 16rem; grid-template-rows: auto; }
-  .home-topics { grid-column: 1; grid-row: 1; }
-  .home-main { grid-column: 2; grid-row: 1; }
-  .home-projects { grid-column: 3; grid-row: 1; }
-}
-@media (min-width: 80rem) and (min-height: 50rem) { .home-side { position: sticky; top: calc(var(--km-header-h) + 1.5rem); } }   /* stay in view beside the long panel */
+/* hub's home page: the core message on one panel */
+.kind-hub .home-hub { max-width: 64rem; }
+.home-hub > *, .home-hub > .band > ul.topics:not(.grid) { max-width: none; }
+.topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.5rem 2rem; margin: 0; padding: 0; list-style: none; }
+.topics li { display: flex; gap: 1rem; }
+.topics p { margin: 0; }
+.topics .picture { flex: none; align-self: start; width: 7rem; aspect-ratio: 1; border-radius: 6px; }
+.home-hub .actions { display: flex; flex-wrap: wrap; gap: .7rem; margin: 2rem 0 0; }
+@media (max-width: 30rem) { .topics .picture { width: 5.5rem; } }

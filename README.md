@@ -42,8 +42,8 @@ Off unless a site asks for them under `[params]`: `backdrop = "rainbow"` puts mu
 `assets/imgs/tiles/<id>.png` (or .jpg, .webp). Any size works, it is cropped and shrunk in the build: topics square, projects and
 tutorials 3:2. Entries without a file show a placeholder.
 
-The hub uses one typeface in four sizes (`--fs-title`, `--fs-section`, 1rem, `--fs-small`); Syncopate is for the wordmark only. On its
-home page, topics and projects stand beside the panel in wide windows and below it on phones.
+The hub uses one typeface in four sizes (`--fs-title`, `--fs-section`, 1rem, `--fs-small`); Syncopate is for the wordmark only. Its
+home page holds the core message only: `hero` (title, text, actions) and `work` (the topics) from the front matter of `_index.md`.
 
 The hub's bar keeps one size on every page, with the menu as tabs beside the wordmark; its footer is a bar that stays at the bottom of
 the window. (`large_title` of v1.4.0 is gone; the setting is ignored.)
