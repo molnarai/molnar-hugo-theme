@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>{{ if .IsHome }}{{ .Param "seo_title" | default site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
-{{ with .Description | default site.Params.description }}<meta name="description" content="{{ . | plainify | htmlUnescape | truncate 300 }}">{{ end }}
+{{ with .Description | default .Params.summary | default site.Params.description }}<meta name="description" content="{{ . | plainify | htmlUnescape | truncate 300 }}">{{ end }}
 <link rel="canonical" href="{{ .Params.canonical_url | default .Permalink }}">
 <meta property="og:title" content="{{ .Title | default site.Title }}">
 <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">

@@ -1,5 +1,5 @@
 {{ define "main" }}
-{{ if eq site.Params.kind "tutorial" }}{{ partial "content.html" . }}{{ else }}
+{{ if eq site.Params.kind "tutorial" }}{{ partial "content.html" . }}{{ else if eq site.Params.kind "modules" }}{{ partial "lesson.html" . }}{{ else }}
 {{ partial "breadcrumbs.html" . }}
 <h1>{{ .Title }}</h1>
 {{- /* class dates as written, unless it is just a date */ -}}

@@ -115,6 +115,13 @@ Options, under `slides:` in the front matter of a deck or `params.slides` for a 
 | `tools/bib2json.py` | BibTeX to `data/publications.json` |
 | `tools/check-links.py` | find broken internal links in a built site |
 
+## Modules site
+
+`kind = "modules"` is for modules.molnar.ai: every folder in `content/` is a module, `_index.md` its page and front matter, other
+Markdown files its lessons, `exercises/` its exercises. Pictures (Markdown or `figure`) and links to `assets/…` are taken from the
+module's folder, also in lessons; pictures are shrunk to WebP. The home page groups the modules by their first topic, in the order of
+`data/tags.yaml`. `home = ["html", "catalog"]` under `[outputs]` publishes `catalog.json`.
+
 ## Class schedule on the home page
 
 `data/schedule.json` holds `records` with `Session`, `Topic`, `InClass`, `Assignment` or `Milestone`, and either `Date` or one

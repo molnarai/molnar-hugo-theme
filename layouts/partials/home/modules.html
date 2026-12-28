@@ -1,3 +1,12 @@
+{{- /* Modules by their first topic, in the order of data/tags.yaml */ -}}
 <h1>{{ .Title }}</h1>
 {{ .Content }}
-{{ partial "cards.html" (dict "pages" .Sections.ByTitle) }}
+{{ $all := .Sections.ByTitle }}
+{{ range $tag := site.Data.tags }}
+{{ $in := slice }}{{ range $all }}{{ if eq (index (.Params.topics | default slice) 0) $tag.id }}{{ $in = $in | append . }}{{ end }}{{ end }}
+{{ with $in }}
+<h2 id="{{ $tag.id }}">{{ $tag.title }}</h2>
+{{ with $tag.text }}<p>{{ . | markdownify }}</p>{{ end }}
+<ul class="grid">{{ range . }}<li class="card"><h3><a href="{{ .Params.external_url | default .RelPermalink }}">{{ .LinkTitle }}</a></h3><p>{{ .Params.summary }}</p>{{ $n := 0 }}{{ range .RegularPages }}{{ if not (strings.Contains .File.Dir "/exercises/") }}{{ $n = add $n 1 }}{{ end }}{{ end }}{{ with $n }}<div class="meta">{{ . }} lesson{{ if gt . 1 }}s{{ end }}</div>{{ end }}</li>{{ end }}</ul>
+{{ end }}
+{{ end }}

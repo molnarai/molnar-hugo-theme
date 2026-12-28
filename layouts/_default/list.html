@@ -1,5 +1,5 @@
 {{ define "main" }}
-{{ if eq site.Params.kind "tutorial" }}{{ .Content }}{{ else }}
+{{ if eq site.Params.kind "tutorial" }}{{ .Content }}{{ else if eq site.Params.kind "modules" }}{{ partial "module.html" . }}{{ else }}
 {{ partial "breadcrumbs.html" . }}
 <h1>{{ .Title }}</h1>
 {{ .Content }}

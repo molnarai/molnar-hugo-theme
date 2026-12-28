@@ -1,0 +1,11 @@
+{{- /* catalog.json of the modules site, for the Learn page and the courses */ -}}
+{{- $out := slice -}}
+{{- range .Sections.ByTitle -}}
+  {{- $m := dict "id" .Section "title" .Title "url" (.Params.external_url | default .Permalink) -}}
+  {{- $p := .Params -}}
+  {{- range $k := slice "summary" "status" "version" "updated" "authors" "level" "duration_minutes" "topics" "license" "used_in" "external" -}}
+    {{- with index $p $k }}{{ $m = merge $m (dict $k .) }}{{ end -}}
+  {{- end -}}
+  {{- $out = $out | append $m -}}
+{{- end -}}
+{{- dict "version" 1 "modules" $out | jsonify -}}

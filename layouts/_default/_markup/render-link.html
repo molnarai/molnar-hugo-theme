@@ -10,6 +10,8 @@
   {{- else -}}
     {{- warnf "broken link %q in %s" .Destination .Page.Path -}}
   {{- end -}}
+{{- else if and (not $u.IsAbs) $u.Path -}}
+  {{- with partial "page-file.html" (dict "page" .Page "src" $u.Path) }}{{ $href = .RelPermalink }}{{ end -}}
 {{- end -}}
 <a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ partial "brand-icon.html" $href }}{{ .Text }}</a>
 {{- /**/ -}}

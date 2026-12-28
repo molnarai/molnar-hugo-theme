@@ -13,6 +13,8 @@ execFileSync("hugo", ["--source", join(root, "exampleSite"), "--destination", si
 
 // a site-wide default organization (params.org), as a class site sets it
 execFileSync("hugo", ["--source", join(root, "exampleSite"), "--destination", join(work, "gsu"), "--quiet"], { env: { ...process.env, HUGO_PARAMS_ORG: "gsu" }, stdio: "inherit" });
+// a modules site: pictures and files come from the module's own folder, for lessons too
+execFileSync("hugo", ["--source", join(root, "test/modules"), "--destination", join(work, "modules"), "--quiet", "--panicOnWarning"], { stdio: "inherit" });
 const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".wav": "audio/wav", ".png": "image/png", ".woff2": "font/woff2" };
 const server = createServer((q, r) => {
   let f = join(site, decodeURIComponent(new URL(q.url, "http://x").pathname));
@@ -72,6 +74,15 @@ const heading = `getComputedStyle(document.querySelector(".reveal h1")).color`;
 const mark = `[...document.querySelectorAll(".reveal > .slide-footer .footer-left > *")].filter(e => getComputedStyle(e).display !== "none").map(e => e.dataset.orgOnly).join()`;
 
 check("site default org", ["features", "slides/shorthands"].every(p => readFileSync(join(work, "gsu", p, "index.html"), "utf8").includes('data-org="gsu"')));
+{
+  const page = f => readFileSync(join(work, "modules", f), "utf8"), first = page("sample/01-first/index.html"), sample = page("sample/index.html"), home = page("index.html");
+  check("modules: home by topic", home.includes('<h2 id="tools">') && home.includes('href="/sample/"') && home.includes("3 lessons") === false && home.includes("2 lessons"), home.match(/\d lessons?/));
+  check("modules: files of the module", (first.match(/src="\/sample\/assets\/dot[^"]*\.webp"/g) ?? []).length === 2 && first.includes('href="/sample/assets/data.csv"') && existsSync(join(work, "modules/sample/assets/data.csv")));
+  check("modules: lessons and exercises", sample.indexOf("Second") < sample.indexOf("Exercises") && sample.indexOf("Exercises") < sample.indexOf("Practice") && sample.includes('href="https://c1.example/"'));
+  check("modules: next lesson", first.includes('href="/sample/02-second/">Next: Second'));
+  const catalog = JSON.parse(page("catalog.json")).modules;
+  check("modules: catalog", catalog.length === 2 && catalog[0].id === "sample" && catalog[0].used_in[0] === "c1", JSON.stringify(catalog));
+}
 const features = readFileSync(join(site, "features/index.html"), "utf8");
 check("notebook names are links", ["01-intro", "02-next"].every(n => features.includes(`<a href="https://github.com/OWNER/REPO/blob/main/notebooks/${n}.ipynb"><code>notebooks/${n}.ipynb</code></a>`)));
 const milestone = readFileSync(join(site, "project/m01/index.html"), "utf8");

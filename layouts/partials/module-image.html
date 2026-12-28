@@ -1,0 +1,5 @@
+{{- /* (dict "file" <resource> "alt" .. "title" .. "width" ..): photos and screenshots shrunk to WebP, others as they are */ -}}
+{{- $i := .file -}}
+{{- if in (slice "png" "jpeg" "webp") .file.MediaType.SubType }}{{ $i = .file.Fit "1600x4000 webp q85" }}{{ end -}}
+<img src="{{ $i.RelPermalink }}" alt="{{ .alt }}"{{ with .title }} title="{{ . }}"{{ end }}{{ if .width }} width="{{ .width }}"{{ else if ne $i.MediaType.SubType "svg" }} width="{{ $i.Width }}" height="{{ $i.Height }}"{{ end }} loading="lazy">
+{{- /**/ -}}

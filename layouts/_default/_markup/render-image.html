@@ -1,0 +1,6 @@
+{{- with partial "page-file.html" (dict "page" .Page "src" .Destination) -}}
+{{- partial "module-image.html" (dict "file" . "alt" $.PlainText "title" $.Title) -}}
+{{- else -}}
+<img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }}>
+{{- end -}}
+{{- /**/ -}}

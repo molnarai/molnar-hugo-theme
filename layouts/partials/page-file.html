@@ -1,0 +1,7 @@
+{{- /* A file kept with a module: (dict "page" . "src" "assets/x.png") returns the resource, or false. Lessons share the
+       files of their module. On modules sites only; elsewhere addresses stay as written. */ -}}
+{{- $file := false -}}
+{{- if and (eq site.Params.kind "modules") .page.File -}}
+  {{- with .page.CurrentSection.Resources.Get (strings.TrimPrefix "../" .src) }}{{ $file = . }}{{ end -}}
+{{- end -}}
+{{- return $file -}}

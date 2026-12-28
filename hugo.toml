@@ -27,6 +27,12 @@
   mediaType = "text/html"
   isHTML = true
 
+# modules site: outputs.home = ["html", "catalog"] publishes /catalog.json
+[outputFormats.Catalog]
+  baseName = "catalog"
+  mediaType = "application/json"
+  notAlternative = true
+
 [markup.goldmark.renderer]
   unsafe = true       # HTML inside Markdown (slide cards, diagrams)
 [markup.goldmark.parser.attribute]

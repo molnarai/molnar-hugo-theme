@@ -1,0 +1,10 @@
+{{ partial "breadcrumbs.html" . }}
+<h1>{{ .Title }}</h1>
+{{ partial "toc.html" . }}
+{{ partial "content.html" . }}
+{{ $pages := .CurrentSection.RegularPages.ByWeight }}
+<div class="pager">
+  {{/* Hugo counts from the end of the list, see pager.html */}}
+  {{ with $pages.Next . }}<a href="{{ .RelPermalink }}">Previous: {{ .LinkTitle }}</a>{{ else }}<a href="{{ .CurrentSection.RelPermalink }}">{{ .CurrentSection.LinkTitle }}</a>{{ end }}
+  {{ with $pages.Prev . }}<a href="{{ .RelPermalink }}">Next: {{ .LinkTitle }}</a>{{ end }}
+</div>

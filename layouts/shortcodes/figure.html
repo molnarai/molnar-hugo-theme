@@ -1,5 +1,5 @@
 {{- $src := .Get "src" -}}
 <figure{{ with .Get "class" }} class="{{ . }}"{{ end }}>
-  {{ with .Get "link" }}<a href="{{ . }}">{{ end }}<img src="{{ $src | relURL }}" width="{{ .Get "width" | default "100%" }}" alt="{{ .Get "alt" }}" loading="lazy">{{ with .Get "link" }}</a>{{ end }}
+  {{ with .Get "link" }}<a href="{{ . }}">{{ end }}{{ with partial "page-file.html" (dict "page" .Page "src" $src) }}{{ partial "module-image.html" (dict "file" . "alt" ($.Get "alt") "width" ($.Get "width" | default "100%")) }}{{ else }}<img src="{{ $src | relURL }}" width="{{ .Get "width" | default "100%" }}" alt="{{ .Get "alt" }}" loading="lazy">{{ end }}{{ with .Get "link" }}</a>{{ end }}
   {{ with .Get "caption" | default (.Get "title") }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
 </figure>
