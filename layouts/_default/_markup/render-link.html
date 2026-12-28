@@ -11,5 +11,5 @@
     {{- warnf "broken link %q in %s" .Destination .Page.Path -}}
   {{- end -}}
 {{- end -}}
-<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ partial "brand-icon.html" $href }}{{ .Text }}</a>
 {{- /**/ -}}

@@ -1,5 +1,5 @@
 <footer class="site-footer">
-  {{ with site.Menus.footer }}<ul>{{ range . }}<li><a href="{{ .URL }}">{{ .Name }}</a></li>{{ end }}</ul>{{ end }}
+  {{ with site.Menus.footer }}<ul>{{ range . }}<li><a href="{{ .URL }}">{{ partial "brand-icon.html" .URL }}{{ .Name }}</a></li>{{ end }}</ul>{{ end }}
   <p>&copy; {{ now.Year }} {{ site.Params.author | default "Péter Molnár" }}.
     {{- with site.Params.footer_note }} <span class="footer-note">{{ . | markdownify }}</span>{{ end }}
     {{- if and .IsPage (or .GitInfo .Params.lastmod) }} <span class="updated">Last updated {{ .Lastmod.Format "January 2, 2006" }}.</span>{{ end }}</p>

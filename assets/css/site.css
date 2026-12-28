@@ -176,6 +176,8 @@ html:has(.kind-hub) { --km-header-h: 4rem; --footer-h: 2.5rem; scroll-padding: c
 @media (max-width: 24rem) { .kind-hub .brand { gap: 7px; font-size: 1rem; } .kind-hub .brand-logo { width: 28px; height: 28px; } .kind-hub .app-header { column-gap: .5rem; } }   /* one line on small phones */
 @media print { .kind-hub .app-header { position: static; } }
 
+.brand-icon { width: 1em; height: 1em; margin-right: .35em; fill: currentColor; vertical-align: -.125em; }
+
 /* hub's home page: message, topics and next steps share the height between the bars; the pictures take what is left.
    Sizes follow the panel (cqi) and the window's height (vh); a small window scrolls instead */
 .kind-hub .home-hub { display: grid; gap: clamp(1.25rem, 4vh, 3rem); padding-block: clamp(1.25rem, 4vh, 2.5rem); container-type: inline-size; }

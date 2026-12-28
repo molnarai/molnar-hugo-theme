@@ -1,6 +1,6 @@
 {{ define "main" }}
 <h1>{{ .Title }}</h1>
 {{ .Content }}
-{{ with .OutputFormats.Get "rss" }}<p class="meta"><a href="{{ .RelPermalink }}">RSS feed</a></p>{{ end }}
+{{ with .OutputFormats.Get "rss" }}<p class="meta"><a href="{{ .RelPermalink }}">{{ partial "brand-icon.html" .RelPermalink }}RSS feed</a></p>{{ end }}
 {{ range .RegularPages.ByDate.Reverse }}{{ partial "entry.html" . }}{{ end }}
 {{ end }}

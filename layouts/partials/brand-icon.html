@@ -1,0 +1,5 @@
+{{- /* The logo for a link's address, on the hub; nothing for other addresses. Shapes: Simple Icons 13.21.0 (CC0), in assets/imgs/brands. */ -}}
+{{- $u := urls.Parse . -}}
+{{- $name := index (dict "github.com" "github" "linkedin.com" "linkedin" "researchgate.net" "researchgate") (strings.TrimPrefix "www." $u.Host) -}}
+{{- if strings.HasSuffix $u.Path "/feed.xml" }}{{ $name = "rss" }}{{ end -}}
+{{- if and $name (eq site.Params.kind "hub") -}}{{ (resources.Get (printf "imgs/brands/%s.svg" $name)).Content | safeHTML }}{{- end -}}
