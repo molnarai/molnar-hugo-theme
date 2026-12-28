@@ -1,1 +1,3 @@
-- {id: tools, title: Tools}
+- {id: tools, title: Tools, type: group}
+- {id: sql, title: SQL, type: language}
+- {id: data-science, title: Data Science}

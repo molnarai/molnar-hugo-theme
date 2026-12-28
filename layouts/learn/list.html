@@ -1,15 +1,25 @@
 {{ define "main" }}
+{{ $all := where (partialCached "catalog.html" .) "status" "ne" "archived" }}
+{{ $all = sort (sort $all "title") "updated" "desc" }}
+{{ $types := dict "languages" "Languages" "concepts" "Concepts" "classes" "Classes" }}
+<aside class="drawer" aria-label="Sort and filter" hidden>
+<div class="drawer-body">
+<button type="button" class="drawer-tab" aria-expanded="false" aria-controls="drawer-panel">Sort and filter<span class="count" hidden></span></button>
+<div class="drawer-panel" id="drawer-panel" inert>
+<div class="drawer-head"><h2>Sort and filter</h2><button type="button" class="drawer-close" aria-label="Close">×</button></div>
+<p class="drawer-state"><button type="button" class="button" data-clear disabled>Clear</button> <span role="status">All {{ len $all }}</span></p>
+<h3 id="sort-label">Sort by</h3>
+<div class="segmented" role="group" aria-labelledby="sort-label"><button type="button" data-sort="date" aria-pressed="true">Newest first</button><button type="button" data-sort="title" aria-pressed="false">Title A–Z</button></div>
+{{ range $type := slice "languages" "concepts" "classes" }}
+{{ $tags := slice }}{{ range $all }}{{ $tags = $tags | append (index . $type) }}{{ end }}
+{{ with $tags | uniq }}<h3 id="{{ $type }}-label">{{ index $types $type }}</h3>
+<ul class="tags typed" role="group" aria-labelledby="{{ $type }}-label">{{ range sort . "value" }}<li class="{{ $type }}"><button type="button" data-type="{{ $type }}" value="{{ . }}" aria-pressed="false">{{ . }}</button></li>{{ end }}</ul>{{ end }}
+{{ end }}
+</div></div></aside>
 <h1>{{ .Title }}</h1>
 {{ .Content }}
-{{ $c := partialCached "catalog.html" . }}
-{{ $modules := where $c.entries "kind" "module" }}
-{{ $others := where $c.entries "kind" "ne" "module" }}
-{{ with $others }}{{ if $modules }}<h2 id="tutorials">Tutorials</h2>{{ end }}
-<ul class="grid">{{ range . }}{{ partial "catalog-card.html" (dict "entry" .) }}{{ end }}</ul>{{ end }}
-{{ range $t := $c.topics }}
-{{ $in := slice }}{{ range $modules }}{{ if and (eq (index .topics 0) $t.id) (ne .status "archived") }}{{ $in = $in | append . }}{{ end }}{{ end }}
-{{ with $in }}<h2 id="{{ $t.id }}">{{ $t.title }}</h2>
-{{ with $t.text }}<p>{{ . | markdownify }}</p>{{ end }}
-<ul class="grid">{{ range . }}{{ partial "catalog-card.html" (dict "entry" . "image" $t.image) }}{{ end }}</ul>{{ end }}
-{{ end }}
+<button type="button" class="button drawer-open" aria-controls="drawer-panel" hidden>Sort and filter<span class="count" hidden></span></button>
+<ul class="grid learn-list">{{ range $all }}{{ partial "catalog-card.html" . }}{{ end }}</ul>
+<p class="learn-none" hidden>Nothing has this combination of tags.</p>
+{{ partial "js.html" "learn" }}
 {{ end }}

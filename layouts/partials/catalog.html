@@ -1,7 +1,7 @@
 {{- /* Tutorials and modules, collected while the site is built: params.catalogs lists the sites, each publishes
-       catalog.json. Returns (dict "entries" .. "topics" ..). A site that cannot be reached stops the build, so that the
+       catalog.json. Returns the list of entries. A site that cannot be reached stops the build, so that the
        page online stays as it is; the local preview only warns. Without params.catalogs: data/modules.yaml. */ -}}
-{{- $entries := slice -}}{{- $topics := slice -}}
+{{- $entries := slice -}}
 {{- with site.Params.catalogs -}}
   {{- range . -}}
     {{- $url := printf "%s/catalog.json" (strings.TrimSuffix "/" .) -}}
@@ -12,7 +12,6 @@
         {{- $c := .Content | transform.Unmarshal -}}
         {{- if ne (int $c.version) 1 }}{{ $problem = "unknown version" }}{{ else -}}
           {{- range $c.modules }}{{ $entries = $entries | append . }}{{ end -}}
-          {{- range $c.topics }}{{ $topics = $topics | append . }}{{ end -}}
         {{- end -}}
       {{- end -}}
     {{- else }}{{ $problem = "not found" }}{{ end -}}
@@ -21,4 +20,4 @@
 {{- else -}}
   {{- $entries = site.Data.modules | default slice -}}
 {{- end -}}
-{{- return dict "entries" $entries "topics" $topics -}}
+{{- return $entries -}}

@@ -11,6 +11,8 @@ disableKinds = ["taxonomy", "term", "rss", "sitemap"]
   [params.catalog]
     id = "tut"
     summary = "A sample tutorial."
-    topics = ["git"]
+    updated = "2026-02-01"
+    languages = ["SQL"]
+    concepts = ["git"]
 [outputs]
   home = ["html", "catalog"]

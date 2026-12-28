@@ -88,17 +88,39 @@ check("site default org", ["features", "slides/shorthands"].every(p => readFileS
   const files = createServer((q, r) => { const f = join(work, q.url); existsSync(f) ? r.writeHead(200, { "content-type": { ".json": "application/json", ".webp": "image/webp" }[extname(f)] ?? "text/html" }).end(readFileSync(f)) : r.writeHead(404).end(); });
   await new Promise(ok => files.listen(0, "127.0.0.1", ok));
   const at = `http://127.0.0.1:${files.address().port}`;
-  const build = (name, to, ...more) => new Promise(ok => execFile("hugo", ["--source", join(root, "test", name), "--destination", join(work, to), "--baseURL", `${at}/${to}/`, "--panicOnWarning", ...more], (e, out, err) => ok(e ? out + err : "")));
+  const build = (name, to, ...more) => new Promise(ok => execFile("hugo", ["--source", join(root, "test", name), "--destination", join(work, to), "--baseURL", `${to.startsWith("site/") ? base + to.slice(4) : `${at}/${to}`}/`, "--panicOnWarning", ...more], (e, out, err) => ok(e ? out + err : "")));
   const made = (await Promise.all([build("modules", "catalog-modules"), build("tutorial", "catalog-tutorial")])).join("");
   const sites = (...n) => { const f = join(work, n.join("+") + ".toml"); writeFileSync(f, `params.catalogs = ${JSON.stringify(n.map(x => `${at}/${x}/`))}`); return ["--config", `${join(root, "test/hub/hugo.toml")},${f}`]; };
-  const failed = await build("hub", "hub", ...sites("catalog-tutorial", "catalog-modules")), gone = await build("hub", "hub-gone", ...sites("catalog-tutorial", "nowhere"));
+  const failed = await build("hub", "site/hub", ...sites("catalog-tutorial", "catalog-modules")), gone = await build("hub", "hub-gone", ...sites("catalog-tutorial", "nowhere"));
   check("learn: builds", !made && !failed, made + failed);
-  const learn = failed ? "" : readFileSync(join(work, "hub/learn/index.html"), "utf8"), pics = [...learn.matchAll(/class="?picture"? src="?([^" >]+)/g)].map(m => m[1]);
-  check("learn: tutorials, then modules by topic", learn.indexOf('id="tutorials"') < learn.indexOf("A sample tutorial.") && learn.indexOf("A sample tutorial.") < learn.indexOf('id="tools"') && learn.indexOf('id="tools"') < learn.indexOf("A sample module.") && learn.includes(`href="${at}/catalog-modules/sample/"`) && learn.includes(`href="${at}/catalog-tutorial/"`), learn);
-  check("learn: own pictures and the topic's, served by the hub", pics.length === 3 && new Set(pics).size === 3 && pics.every(p => p.startsWith("/hub/") && existsSync(join(work, p))), pics);
-  check("learn: related modules", !failed && readFileSync(join(work, "hub/post/index.html"), "utf8").includes(`href="${at}/catalog-modules/single/"`));
+  const learn = failed ? "" : readFileSync(join(site, "hub/learn/index.html"), "utf8"), pics = [...learn.matchAll(/class="?picture"? src="?([^" >]+)/g)].map(m => m[1]);
+  check("learn: one list, newest first, tutorials with a ribbon", [...learn.matchAll(/data-title="?(\w+)/g)].map(m => m[1]).join() === "Single,Tutorial,Sample" && (learn.match(/class="?ribbon/g) ?? []).length === 1 && learn.includes(`href="${at}/catalog-modules/sample/"`) && learn.includes(`href="${at}/catalog-tutorial/"`), learn);
+  check("learn: own pictures and the topic's, served by the hub", pics.length === 3 && new Set(pics).size === 3 && pics.every(p => p.startsWith("/hub/") && existsSync(join(site, p))), pics);
+  check("learn: related modules", !failed && readFileSync(join(site, "hub/post/index.html"), "utf8").includes(`href="${at}/catalog-modules/single/"`));
   check("learn: a missing catalog stops the build", gone.includes("nowhere/catalog.json: not found"), gone);
   files.close();
+  const shown = `[...document.querySelectorAll(".learn-list > li")].filter(e => e.offsetParent).map(e => e.dataset.title).join()`, pill = v => `document.querySelector('.drawer button[value="${v}"]').click()`;
+  const edge = `Math.round(document.querySelector(".page").getBoundingClientRect().left)`, panel = `Math.round(document.querySelector(".drawer-panel").getBoundingClientRect().left)`;
+  await tab("learn", async ({ js, open, shot, until }) => {
+    await open("/hub/learn/");
+    check("learn: tags by type", await js(`[...document.querySelectorAll(".drawer .typed")].map(u => [...u.querySelectorAll("button")].map(b => b.value).join("+")).join()`) === "SQL,data-science+git,C1");
+    check("learn: drawer closed at first", await js(`document.querySelector(".drawer-panel").inert && ${panel} >= ${edge}`), await js(`${panel} + " " + ${edge}`));
+    await js(`document.querySelector(".drawer-tab").click()`); await until(`${panel} >= 0 && ${panel} + 272 <= ${edge} + 1 && document.getAnimations().length === 0`, "drawer opens beside the content");
+    check("learn: no sideways scrolling", await js(`document.documentElement.scrollWidth <= innerWidth`));
+    await js(`document.querySelector('.drawer [data-sort="title"]').click()`);
+    check("learn: by title", await js(shown) === "Sample,Single,Tutorial", await js(shown));
+    await js(pill("SQL")); check("learn: one tag", await js(shown) === "Sample,Tutorial", await js(shown));
+    await js(pill("C1")); check("learn: tags of two types", await js(shown) === "Sample" && await js(`document.querySelector(".drawer [role=status]").textContent`) === "1 of 3", await js(shown));
+    await shot("learn");
+    check("learn: choice in the address", await js("location.search") === "?tag=SQL&tag=C1&sort=title", await js("location.search"));
+    await open("/hub/learn/?tag=git&tag=C1"); check("learn: nothing matches", await js(shown) === "" && await js(`!document.querySelector(".learn-none").hidden`));
+    await js(`document.querySelector(".drawer [data-clear]").click()`); check("learn: clear", await js(shown) === "Single,Tutorial,Sample" && await js("location.search") === "");
+  });
+  await tab("learn phone", async ({ js, open, until }) => {
+    await open("/hub/learn/"); await js(`document.querySelector(".drawer-open").click()`);
+    await until(`${panel} === 0 && document.getAnimations().length === 0`, "drawer opens over the content"); check("learn phone: no sideways scrolling", await js(`document.documentElement.scrollWidth <= innerWidth`));
+    await js(`document.querySelector(".drawer-close").click()`); await until(`document.querySelector(".drawer-panel").getBoundingClientRect().right <= 0`, "drawer closes");
+  }, [390, 800]);
 }
 {
   const moved = readFileSync(join(site, "blog/moved/index.html"), "utf8"), list = readFileSync(join(site, "blog/index.html"), "utf8"), to = "https://modules.molnar.ai/docker-desktop/";

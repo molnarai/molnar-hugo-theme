@@ -136,14 +136,16 @@ a tile picture. The hub lists the sites, and its Learn page collects titles, sum
   catalogs = ["https://git-tutorial.molnar.ai/", "https://modules.molnar.ai/"]
 ```
 
-Tutorials come first, then the modules by topic. Nothing is loaded from other sites in the browser. If a site cannot be reached,
+Tutorials (with a ribbon) and modules share one list. A drawer at the left sorts it (newest first or by title) and filters by three types of
+tags: languages, concepts and classes. Tags of one type widen the choice, types narrow it: Python or SQL, and MSA8700. The choice is
+kept in the address, so a course can link to `/learn/?tag=MSA8700`. Nothing is loaded from other sites in the browser. If a site cannot be reached,
 the build stops and the page online stays as it is (the local preview warns and leaves the site out). To pick up changes, the hub has
 to be rebuilt, for example every night (`schedule` in its workflow). Without `catalogs` the page uses `data/modules.yaml`.
 
 | Site | Describes itself in | Tile picture (png, jpg or webp, 3:2) |
 |---|---|---|
-| Tutorial | `[params.catalog]` in `hugo.toml`: `id`, `summary`, `topics` | `assets/imgs/tiles/<id>.png` |
-| Modules | front matter of each module | `cover_image: assets/cover.png` in the module; without one, the picture of its first topic, `assets/imgs/tiles/<topic>.png` |
+| Tutorial | `[params.catalog]` in `hugo.toml`: `id`, `summary`, `updated`, `languages`, `concepts`, `used_in` (classes) | `assets/imgs/tiles/<id>.png` |
+| Modules | front matter of each module; `data/tags.yaml` gives a topic's type: `language`, `group` (no tag) or none for a concept; `used_in` gives the classes | `cover_image: assets/cover.png` in the module; without one, the picture of its first topic, `assets/imgs/tiles/<topic>.png` |
 
 ## Class schedule on the home page
 
