@@ -178,6 +178,7 @@ html:has(.kind-hub) { --km-header-h: 4rem; --footer-h: 2.5rem; scroll-padding: c
 @media print { .kind-hub .app-header { position: static; } }
 
 .brand-icon { width: 1em; height: 1em; margin-right: .35em; fill: currentColor; vertical-align: -.125em; }
+[href*="//aws."] > .brand-icon { width: 1.35em; height: 1.35em; vertical-align: -.35em; }   /* a wide logo, small in its square */
 
 /* hub's home page: message, topics and next steps share the height between the bars; the pictures take what is left.
    Sizes follow the panel (cqi) and the window's height (vh); a small window scrolls instead */

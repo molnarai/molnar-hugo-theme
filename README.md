@@ -44,7 +44,7 @@ tutorials 3:2. Entries without a file show a placeholder.
 
 The hub uses one typeface in four sizes (`--fs-title`, `--fs-section`, 1rem, `--fs-small`); Syncopate is for the wordmark and
 the titles of top-level pages. Links to GitHub, LinkedIn,
-ResearchGate and the RSS feed get their logo by address (`partials/brand-icon.html`). Its
+ResearchGate, Medium, AWS and the RSS feed get their logo by address (`partials/brand-icon.html`). Its
 home page fills the window with three zones from the front matter of `_index.md`: `hero` (title, text), `work` (the topics: id, title,
 text, and for the opened tile `detail` and `links` with kind, name, url) and `steps` (title with Markdown links, text).
 
