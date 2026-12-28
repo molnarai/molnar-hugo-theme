@@ -111,7 +111,7 @@ figcaption { color: var(--km-text-muted); font-size: .9rem; }
 /* pictures on tiles and cards; the placeholder shows the bands of the backdrop */
 :root { --arc-sky: #e8eff5; --arc-1: #f1ead0; --arc-2: #ecd2b6; --arc-3: #e0b6a8; --arc-4: #c8b099; --arc-panel: rgba(255, 255, 255, .92); --arc-bar: rgba(255, 255, 255, .88); --arc-text: #282c34;
   --arc: var(--arc-sky) 0 30%, var(--arc-1) 30% 47%, var(--arc-2) 47% 60%, var(--arc-3) 60% 70%, var(--arc-4) 70% 76%, var(--arc-sky) 76%; }
-[data-theme="dark"] { --arc-sky: #171b22; --arc-1: #3b3625; --arc-2: #402f22; --arc-3: #412923; --arc-4: #30271f; --arc-panel: rgba(0, 0, 0, .78); --arc-bar: rgba(0, 0, 0, .82); --arc-text: #ffffff; }
+[data-theme="dark"] { --arc-sky: #171b22; --arc-1: #3b3625; --arc-2: #402f22; --arc-3: #412923; --arc-4: #30271f; --arc-panel: rgba(40, 44, 52, .8); --arc-bar: rgba(0, 0, 0, .82); --arc-text: #ffffff; }
 .picture { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .placeholder { display: grid; place-items: end; background: radial-gradient(ellipse at 0% 100%, var(--arc)); }
 li:nth-child(even) > .placeholder { background: radial-gradient(ellipse at 100% 100%, var(--arc)); }
