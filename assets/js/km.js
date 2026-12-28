@@ -99,4 +99,33 @@
   if (window.mermaid) mermaid.initialize({ startOnLoad: false });   /* now: its own start is at the load event */
   window.kmReady = window.mermaid ? document.fonts.ready.then(drawAll) : Promise.resolve();
   if (window.mermaid) window.addEventListener("km:theme", () => { window.kmReady = window.kmReady.then(drawAll); });
+
+  /* hub's home page: a topic opens in place of the tiles. The address (#id) does it; this adds the morph, Esc and the focus */
+  const zone = document.querySelector("#topics.topics-zone");
+  if (zone) {
+    const current = () => zone.querySelector(".topic-detail:target");
+    const name = (e, on) => {
+      e.style.viewTransitionName = on ? "topic" : "";
+      const picture = e.querySelector(".picture");
+      if (picture) picture.style.viewTransitionName = on ? "topic-picture" : "";
+    };
+    const go = hash => {
+      const detail = current() || document.getElementById(hash.slice(1)), tile = zone.querySelector(`.topic[href="#${detail.id}"]`);
+      const [from, to] = current() ? [detail, tile] : [tile, detail];
+      const swap = () => {
+        location.hash = hash;
+        to.focus({ preventScroll: true });
+      };
+      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
+      name(from, true);
+      document.startViewTransition(() => { name(from, false); swap(); name(to, true); }).finished.finally(() => name(to, false));
+    };
+    zone.addEventListener("click", e => {
+      const link = e.target.closest(".topic, .close");
+      if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      go(link.hash);
+    });
+    addEventListener("keydown", e => { if (e.key === "Escape" && current()) go("#topics"); });
+  }
 })();

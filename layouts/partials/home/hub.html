@@ -1,4 +1,5 @@
-{{- /* the core message only: who, what, and one next step; everything current has its own page */ -}}
+{{- /* one window, three zones (site.css): the message, the topics, the next steps. A topic opens in place of the tiles through its
+       #address, so links and the back button work; km.js adds the morph, Esc and the focus. */ -}}
 {{ with .Params.hero }}
 <section class="hero">
   <h1>{{ .title }}</h1>
@@ -6,9 +7,22 @@
 </section>
 {{ end }}
 {{ with .Params.work }}
-<section class="band"><h2>What I work on</h2>
-  <ul class="topics">{{ range . }}<li>{{ if and site.Params.pictures .id }}{{ partial "picture.html" (dict "id" .id "width" 320 "height" 320) }}{{ end }}<div><h3>{{ .title }}</h3><p>{{ .text }}</p></div></li>{{ end }}</ul>
+<section class="topics-zone" id="topics"><h2>What I work on</h2>
+  <ul class="topics">{{ range . }}<li><a class="topic" href="#{{ .id }}">{{ if site.Params.pictures }}{{ partial "picture.html" (dict "id" .id "width" 800 "height" 800) }}{{ end }}<h3>{{ .title }}</h3><p>{{ .text }}</p></a></li>{{ end }}</ul>
+  {{ range . }}
+  <article class="topic-detail" id="{{ .id }}" tabindex="-1" aria-label="{{ .title }}">
+    {{ if site.Params.pictures }}{{ partial "picture.html" (dict "id" .id "width" 800 "height" 800) }}{{ end }}
+    <div>
+      <h3>{{ .title }}</h3>
+      {{ .detail | default .text | page.RenderString (dict "display" "block") }}
+      {{ with .links }}<ul class="topic-links">{{ range . }}<li><span class="meta">{{ .kind }}</span> <a href="{{ .url | relURL }}">{{ .name }}</a></li>{{ end }}</ul>{{ end }}
+    </div>
+    <a class="close" href="#topics" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a>
+  </article>
+  {{ end }}
 </section>
 {{ end }}
 {{ .Content }}
-{{ with .Params.hero.actions }}<p class="actions">{{ range $i, $a := . }}<a class="button{{ if not $i }} primary{{ end }}" href="{{ $a.url | relURL }}">{{ $a.name }}</a>{{ end }}</p>{{ end }}
+{{ with .Params.steps }}
+<nav class="steps" aria-label="Next steps"><ol>{{ range . }}<li><p class="step-title">{{ .title | markdownify }}</p>{{ with .text }}<p>{{ . }}</p>{{ end }}</li>{{ end }}</ol></nav>
+{{ end }}

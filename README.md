@@ -43,7 +43,8 @@ Off unless a site asks for them under `[params]`: `backdrop = "rainbow"` puts mu
 tutorials 3:2. Entries without a file show a placeholder.
 
 The hub uses one typeface in four sizes (`--fs-title`, `--fs-section`, 1rem, `--fs-small`); Syncopate is for the wordmark only. Its
-home page holds the core message only: `hero` (title, text, actions) and `work` (the topics) from the front matter of `_index.md`.
+home page fills the window with three zones from the front matter of `_index.md`: `hero` (title, text), `work` (the topics: id, title,
+text, and for the opened tile `detail` and `links` with kind, name, url) and `steps` (title with Markdown links, text).
 
 The hub's bar keeps one size on every page, with the menu as tabs beside the wordmark; its footer is a bar that stays at the bottom of
 the window. (`large_title` of v1.4.0 is gone; the setting is ignored.)
