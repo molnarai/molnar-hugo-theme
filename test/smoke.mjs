@@ -75,6 +75,20 @@ const mark = `[...document.querySelectorAll(".reveal > .slide-footer .footer-lef
 
 check("site default org", ["features", "slides/shorthands"].every(p => readFileSync(join(work, "gsu", p, "index.html"), "utf8").includes('data-org="gsu"')));
 {
+  // the assistant on a course: the example site with chat = true and a schedule
+  const extra = join(work, "chat.toml"), out = join(work, "chat");
+  mkdirSync(join(work, "chat-data"));
+  writeFileSync(join(work, "chat-data/schedule.json"), JSON.stringify({ records: [{ Session: "1", Date: "2026-01-12", Topic: "Start", Assignment: "HW01" }] }));
+  writeFileSync(extra, `params.chat = true\noutputs.home = ["html", "json"]\n[[module.mounts]]\nsource = "content"\ntarget = "content"\n[[module.mounts]]\nsource = "${join(work, "chat-data")}"\ntarget = "data"\n[[module.mounts]]\nsource = "data"\ntarget = "data"`);
+  execFileSync("hugo", ["--source", join(root, "exampleSite"), "--config", `${join(root, "exampleSite/hugo.toml")},${extra}`, "--destination", out, "--quiet"], { stdio: "inherit" });
+  const pages = Object.fromEntries(JSON.parse(readFileSync(join(out, "index.json"), "utf8")).pages.map(p => [p.url, p.markdown])), has = f => readFileSync(join(out, f), "utf8").includes("chat.molnar.ai/embed.js");
+  check("course chat: button on pages, not on decks", has("index.html") && has("assignments/assignment-01/index.html") && !has("slides/shorthands/index.html"));
+  check("course chat: schedule and due dates", pages["/"].includes("Date: 2026-01-12; Topic: Start; Assignment: HW01") && pages["/assignments/assignment-01/"].includes("Due: Tuesday, January 20, 2026 at 23:59"), pages["/"]);
+  const deck = pages["/slides/shorthands/"] ?? "";
+  check("course chat: decks as text, without speaker notes", deck.includes("This appears on the next click") && !deck.includes("Speaker notes: press") && !/<div|\{\{/.test(deck), deck);
+  check("course chat: link to a module", pages["/blog/moved/"].includes("https://modules.molnar.ai/docker-desktop/"));
+}
+{
   const page = f => readFileSync(join(work, "modules", f), "utf8"), first = page("sample/01-first/index.html"), sample = page("sample/index.html"), home = page("index.html");
   check("modules: home by topic", home.includes('<h2 id="tools">') && home.includes('href="/sample/"') && home.includes("3 lessons") === false && home.includes("2 lessons"), home.match(/\d lessons?/));
   check("modules: files of the module", (first.match(/src="\/sample\/assets\/dot[^"]*\.webp"/g) ?? []).length === 2 && first.includes('href="/sample/assets/data.csv"') && existsSync(join(work, "modules/sample/assets/data.csv")));

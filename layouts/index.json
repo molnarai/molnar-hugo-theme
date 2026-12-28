@@ -1,4 +1,4 @@
-{{- /* The whole tutorial, or all modules with their lessons, as Markdown, for the search of the chat widget (https://chat.molnar.ai).
+{{- /* The whole tutorial, all modules with their lessons, or a course, as Markdown, for the search of the chat widget (https://chat.molnar.ai).
        "headings" gives the id of each heading, in the order of the text. */ -}}
 {{- define "partials/chat-headings.html" -}}
   {{- $list := slice -}}
@@ -9,10 +9,14 @@
   {{- return $list -}}
 {{- end -}}
 {{- $pages := slice -}}
-{{- $modules := eq site.Params.kind "modules" -}}
+{{- $modules := eq site.Params.kind "modules" }}{{ $course := eq site.Params.kind "course" -}}
 {{- $list := slice site.Home -}}
-{{- if $modules }}{{ range site.Home.Sections.ByTitle }}{{ $list = $list | append . | append .RegularPages.ByWeight }}{{ end }}{{ else }}{{ $list = $list | append site.RegularPages.ByWeight }}{{ end -}}
+{{- if $modules }}{{ range site.Home.Sections.ByTitle }}{{ $list = $list | append . | append .RegularPages.ByWeight }}{{ end }}{{ else if $course }}{{ range site.Home.Pages.ByWeight }}{{ $list = $list | append . }}{{ if .IsSection }}{{ $list = $list | append .RegularPagesRecursive.ByWeight }}{{ end }}{{ end }}{{ else }}{{ $list = $list | append site.RegularPages.ByWeight }}{{ end -}}
 {{- range $list -}}
+  {{- if $course -}}
+    {{- $entry := partial "chat-page.html" . }}{{ $url := .RelPermalink -}}
+    {{- with $entry }}{{ $pages = $pages | append (merge . (dict "url" $url)) }}{{ end }}{{ continue -}}
+  {{- end -}}
   {{- $text := .RawContent -}}
   {{- with site.Params.notebooks_url }}{{ $text = $text | replaceRE "`(?:notebooks/)?([A-Za-z0-9_./-]+\\.ipynb)`" (printf "[`notebooks/$1`](%s/$1)" (strings.TrimSuffix "/" .)) }}{{ end -}}
   {{- $title := .Title }}{{ $headings := partial "chat-headings.html" .Fragments.Headings -}}

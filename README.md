@@ -67,6 +67,13 @@ text, and for the opened tile `detail` and `links` with kind, name, url) and `st
 The hub's bar keeps one size on every page, with the menu as tabs beside the wordmark; its footer is a bar that stays at the bottom of
 the window. (`large_title` of v1.4.0 is gone; the setting is ignored.)
 
+## The assistant (chat.molnar.ai)
+
+`chat = true` under `[params]` adds the button of the assistant to every page; `chat = false` in the front matter of a page, or in the
+`cascade` of a section, keeps it away and its text out of the search. `"json"` in `home` under `[outputs]` publishes `index.json`, the text
+that the assistant searches. For a course that is every page and slide deck, with class dates, due dates and the schedule of
+`data/schedule.json`; speaker notes and comments are left out. Decks themselves have no button.
+
 ## Organizations
 
 An organization sets the brand of slides and which organization-only content is visible. Web pages always look like

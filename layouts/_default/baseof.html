@@ -20,7 +20,7 @@
 {{- end }}
 {{ partial "footer.html" . }}
 {{ if templates.Exists "partials/site-script.html" }}{{ partial "site-script.html" . }}{{ end }}
-{{ if site.Params.chat }}<script src="https://chat.molnar.ai/embed.js" defer></script>{{ end }}
+{{ if .Param "chat" }}<script src="https://chat.molnar.ai/embed.js" defer></script>{{ end }}
 </body>
 </html>
 {{- end }}

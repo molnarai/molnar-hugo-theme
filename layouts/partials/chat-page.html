@@ -1,0 +1,53 @@
+{{- /* One page of a course for index.json: returns (dict "title" .. "headings" .. "markdown" ..), or false for pages that the
+       assistant should not know. Left out: speaker notes, comments, and markup that is of no use to a reader of plain text.
+       Added: what stands in the front matter or in data/ and is shown on the page (dates, schedule). */ -}}
+{{- $page := . -}}
+{{- $deck := or (eq .Params.type "slides") (.OutputFormats.Get "Reveal") -}}
+{{- $name := "" }}{{ with .File }}{{ $name = .ContentBaseName }}{{ end -}}
+{{- $out := false -}}
+{{- /* schedule.md and milestones_schedule.md are earlier copies of data/*.json; files named __… are the author's notes */ -}}
+{{- $skip := or (eq (.Param "chat") false) (hasPrefix $name "__") (and (eq .Section "") (in (slice "schedule" "milestones_schedule") $name)) -}}
+{{- if not $skip -}}
+  {{- $title := .Title | default .LinkTitle -}}
+  {{- if .IsHome }}{{ $title = .Params.extended_title | default .Title }}{{ else if and .IsPage .Section }}{{ $title = printf "%s: %s" (.CurrentSection.LinkTitle | default (humanize .Section)) $title }}{{ end -}}
+  {{- $intro := slice }}{{ $extra := slice -}}
+  {{- with .Description }}{{ $intro = $intro | append (. | markdownify | plainify | htmlUnescape) }}{{ end -}}
+  {{- if .Params.module -}}
+    {{- $intro = $intro | append (printf "This text is a learning module: %s" (partial "module-url.html" .)) -}}
+  {{- else -}}
+    {{- if eq .Section "assignments" }}{{ if not .Date.IsZero }}{{ $intro = $intro | append (printf "Released: %s" (.Date.Format "January 2, 2006")) }}{{ end }}{{ with .Params.due_date }}{{ $intro = $intro | append (printf "Due: %s" (partial "assignment-due.html" .)) }}{{ end }}{{ with .Params.status }}{{ $intro = $intro | append (printf "Status: %s" (partial "assignment-status.html" $page)) }}{{ end -}}
+    {{- else if eq .Section "project" }}{{ with .Params.due_date }}{{ $intro = $intro | append (printf "Due: %s" (. | time.Format "January 2, 2006")) }}{{ else }}{{ with .Params.submission }}{{ $intro = $intro | append (printf "Due: %s" .) }}{{ end }}{{ end -}}
+    {{- else if eq .Section "topics" }}{{ with .Params.numsession }}{{ $intro = $intro | append (printf "Session %v" .) }}{{ end }}{{ with .Params.classdates }}{{ $intro = $intro | append (printf "Class: %v" .) }}{{ else }}{{ if not .Date.IsZero }}{{ $intro = $intro | append (printf "Class: %s" (.Date.Format "January 2, 2006")) }}{{ end }}{{ end }}{{ end -}}
+  {{- end -}}
+  {{- $headings := slice (dict "id" "" "level" 1 "title" $title) -}}
+  {{- if .IsHome -}}
+    {{- range slice (slice "schedule" "Class schedule") (slice "milestones_schedule" "Project milestones") -}}
+      {{- $heading := index . 1 -}}
+      {{- with index site.Data (index . 0) -}}
+        {{- $lines := slice -}}
+        {{- range .records -}}
+          {{- $r := . }}{{ $cells := slice -}}
+          {{- range slice "Session" "Date" "Monday" "Tuesday" "Wednesday" "Thursday" "Friday" "Saturday" "Topic" "InClass" "Assignment" "Milestone" -}}
+            {{- $k := . }}{{ with index $r $k }}{{ $cells = $cells | append (printf "%s: %s" $k (strings.TrimSuffix " 00:00:00" (string .))) }}{{ end -}}
+          {{- end -}}
+          {{- $lines = $lines | append (printf "- %s" (delimit $cells "; ")) -}}
+        {{- end -}}
+        {{- $extra = $extra | append (printf "## %s\n\n%s" $heading (delimit $lines "\n")) -}}
+        {{- $headings = $headings | append (dict "id" "" "level" 2 "title" $heading) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $text := .RawContent -}}
+  {{- $text = $text | replaceRE `(?s)<!--.*?-->` "" | replaceRE `(?s)\{\{[%<]\s*note\s*[%>]\}\}.*?\{\{[%<]\s*/\s*note\s*[%>]\}\}` "" -}}
+  {{- $text = $text | replaceRE `(?s)<(style|script|svg)\b.*?</(style|script|svg)>` "" -}}
+  {{- $text = $text | replaceRE `\{\{[%<]\s*frag\s[^}]*?c="([^"]*)"[^}]*\}\}` "$1" | replaceRE `(?s)\{\{[%<].*?[%>]\}\}` "" -}}
+  {{- if $deck -}}
+    {{- /* a deck: headings in HTML count too, tags go. Links lead to the deck, its slides have no address of their own. */ -}}
+    {{- $text = $text | replaceRE `(?m)^\s*<h[1-6][^>]*>` "\n## " | replaceRE `</?[a-zA-Z][^>\n]*>` " " | replaceRE `(?m)^\s*(---+|\*\*\*+)\s*$` "" | htmlUnescape | replaceRE `(?m)^[ \t]+` "" -}}
+  {{- else -}}
+    {{- $headings = $headings | append (partial "chat-headings.html" .Fragments.Headings) -}}
+  {{- end -}}
+  {{- $text = delimit (slice (printf "# %s" $title) (delimit $intro "\n\n") (delimit $extra "\n\n") $text) "\n\n" | replaceRE `\n[ \t]*(\n[ \t]*)+\n` "\n\n" -}}
+  {{- $out = dict "title" $title "headings" $headings "markdown" $text -}}
+{{- end -}}
+{{- return $out -}}
