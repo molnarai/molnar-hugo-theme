@@ -131,11 +131,13 @@ li:nth-child(even) > .placeholder { background: radial-gradient(ellipse at 100% 
 @media (max-width: 1160px) { .backdrop-rainbow .page { margin: 0 .75rem; } }
 @media print { .backdrop-rainbow::before { display: none; } }
 
-/* hub: one typeface and four sizes (title, section, text, small); Syncopate is for the wordmark only */
+/* hub: one typeface and four sizes (title, section, text, small); Syncopate is for the wordmark and the titles of top-level pages */
 .kind-hub { --fs-title: 2rem; --fs-section: 1.25rem; --fs-small: .875rem; line-height: 1.6; }
 .kind-hub .page { max-width: 1200px; }
 .kind-hub main :is(h1, h2, h3, h4) { font-family: sans-serif; font-weight: 700; color: var(--km-text); text-transform: none; }
 .kind-hub main h1 { max-width: 30ch; font-size: var(--fs-title); line-height: 1.25; }
+/* titles of the top-level pages match the wordmark; long titles of articles (below breadcrumbs) stay in the text's typeface */
+.kind-hub main:not(.home-hub) > h1:not(.breadcrumbs ~ h1) { max-width: none; font-family: 'Syncopate', sans-serif; font-size: clamp(1.35rem, 6vw, 1.75rem); }
 .kind-hub main h2 { margin: 2.5rem 0 .75rem; font-size: var(--fs-section); line-height: 1.35; }
 .kind-hub main :is(h3, .entry h2, .card h3) { margin: 0 0 .2rem; font-size: 1rem; line-height: 1.45; }
 .kind-hub main > h3 { margin-top: 1.75rem; }
@@ -171,6 +173,7 @@ html:has(.kind-hub) { --km-header-h: 4rem; --footer-h: 2.5rem; scroll-padding: c
   .kind-hub .site-footer { justify-content: center; padding-block: .3rem; }
   .kind-hub .footer-note, .kind-hub .updated { display: none; }   /* a bar in view all the time has to stay low */
 }
+@media (max-width: 24rem) { .kind-hub .brand { gap: 7px; font-size: 1rem; } .kind-hub .brand-logo { width: 28px; height: 28px; } .kind-hub .app-header { column-gap: .5rem; } }   /* one line on small phones */
 @media print { .kind-hub .app-header { position: static; } }
 
 /* hub's home page: message, topics and next steps share the height between the bars; the pictures take what is left.
