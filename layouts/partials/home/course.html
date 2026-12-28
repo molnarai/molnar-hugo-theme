@@ -15,7 +15,7 @@
   <tbody>
   {{ range .records }}
   {{ $topic := false }}{{ with .Session }}{{ with site.GetPage (printf "/topics/topic-%02d" (int .)) }}{{ $topic = . }}{{ end }}{{ end }}
-  {{ $r := . }}<tr><td>{{ .Session }}</td>{{ range $days | default (slice "Date") }}<td>{{ index $r . }}</td>{{ end }}
+  {{ $r := . }}<tr><td>{{ .Session }}</td>{{ range $days | default (slice "Date") }}<td class="date">{{ index $r . }}</td>{{ end }}
     <td>{{ if $topic }}<a href="{{ $topic.RelPermalink }}">{{ .Topic }}</a>{{ else }}{{ .Topic }}{{ end }}</td>
     <td>{{ .InClass }}</td>
     <td>{{ if eq $last "Milestone" }}{{ with .Milestone }}{{ index (split . ".") 0 }}{{ end }}{{ else }}{{ with .Assignment }}{{ $label := index (split . ".") 0 }}{{ $page := site.GetPage (printf "/assignments/assignment-%s" (substr $label -2)) }}{{ with $page }}<a href="{{ .RelPermalink }}">{{ $label }}</a>{{ else }}{{ $label }}{{ end }}{{ end }}{{ end }}</td></tr>
