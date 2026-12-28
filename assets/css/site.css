@@ -174,7 +174,6 @@ html:has(.kind-hub) { --km-header-h: 4rem; --footer-h: 2.5rem; scroll-padding: c
 @media print { .kind-hub .app-header { position: static; } }
 
 /* hub's home page: the core message on one panel */
-.kind-hub .home-hub { max-width: 64rem; }
 .home-hub > *, .home-hub > .band > ul.topics:not(.grid) { max-width: none; }
 .topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.5rem 2rem; margin: 0; padding: 0; list-style: none; }
 .topics li { display: flex; gap: 1rem; }
