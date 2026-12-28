@@ -43,7 +43,7 @@ Off unless a site asks for them under `[params]`: `backdrop = "rainbow"` puts mu
 tutorials 3:2. Entries without a file show a placeholder.
 
 The hub uses one typeface in four sizes (`--fs-title`, `--fs-section`, 1rem, `--fs-small`); Syncopate is for the wordmark only. On its
-home page, topics and projects stand in a column at the right, below the introduction on phones.
+home page, topics and projects stand beside the panel in wide windows and below it on phones.
 
 `large_title = true` shows the wordmark large at the top of the home page; it shrinks into the bar while scrolling.
 

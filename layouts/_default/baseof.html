@@ -13,7 +13,7 @@
 </main>
 </div>
 {{- else -}}
-<main id="main-content" class="page">
+<main id="main-content" class="page{{ if and .IsHome (eq site.Params.kind "hub") }} home-hub{{ end }}">
 {{ template "main" . }}
 </main>
 {{- end }}
