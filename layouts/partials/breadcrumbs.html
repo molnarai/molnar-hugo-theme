@@ -1,4 +1,5 @@
-{{- if not .IsHome -}}
+{{- /* the hub's tabs already show where its top-level pages are, so there only deeper pages have them */ -}}
+{{- if gt (len .Ancestors) (cond (eq site.Params.kind "hub") 1 0) -}}
 <nav class="breadcrumbs" aria-label="Breadcrumb"><ol>
   {{ range .Ancestors.Reverse }}<li><a href="{{ .RelPermalink }}">{{ if .IsHome }}Home{{ else }}{{ .LinkTitle }}{{ end }}</a></li>{{ end }}
   <li aria-current="page">{{ .LinkTitle }}</li>
