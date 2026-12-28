@@ -5,23 +5,28 @@
   <div class="actions">{{ range $i, $a := .actions }}<a class="button{{ if not $i }} primary{{ end }}" href="{{ $a.url | relURL }}">{{ $a.name }}</a>{{ end }}</div>
 </section>
 {{ end }}
+<div class="home-columns">
+<aside class="home-side" aria-label="Topics and projects">
+{{ with .Params.work }}
+<section class="band"><h2>What I work on</h2>
+  <ul class="rows">{{ range . }}<li class="row">{{ if and site.Params.pictures .id }}{{ partial "picture.html" (dict "id" .id "width" 320 "height" 320) }}{{ end }}<div><h3>{{ .title }}</h3><p>{{ .text }}</p></div></li>{{ end }}</ul>
+</section>
+{{ end }}
+{{ with site.Data.projects }}
+<section class="band"><h2>What I build</h2>
+  <ul class="rows">{{ range first 5 . }}<li class="row"><div><h3><a href="{{ printf "projects/#%s" .id | relURL }}">{{ .title }}</a></h3>
+    {{ with .summary }}<p>{{ . | markdownify }}</p>{{ end }}
+    {{ with .todo }}{{ if hugo.IsDevelopment }}<p class="todo">TODO: {{ . }}</p>{{ end }}{{ end }}</div></li>{{ end }}</ul>
+  <p><a href="{{ "projects/" | relURL }}">All projects</a></p>
+</section>
+{{ end }}
+</aside>
+<div class="home-main">
 {{ $posts := where site.RegularPages "Section" "writing" }}
 {{ with $posts }}
 <section class="band"><h2>Latest writing</h2>
   {{ range first 3 .ByDate.Reverse }}{{ partial "entry.html" . }}{{ end }}
   <p><a href="{{ "writing/" | relURL }}">All writing</a></p>
-</section>
-{{ end }}
-{{ with .Params.work }}
-<section class="band"><h2>What I work on</h2>
-  {{ if site.Params.pictures }}<ul class="tiles">{{ range . }}<li class="tile">{{ with .id }}{{ partial "picture.html" (dict "id" . "width" 560 "height" 560) }}{{ end }}<div><h3>{{ .title }}</h3><p>{{ .text }}</p></div></li>{{ end }}</ul>
-  {{ else }}<ul class="grid">{{ range . }}<li class="card"><h3>{{ .title }}</h3><p>{{ .text }}</p></li>{{ end }}</ul>{{ end }}
-</section>
-{{ end }}
-{{ with site.Data.projects }}
-<section class="band"><h2>What I build</h2>
-  <ul class="grid">{{ range first 5 . }}{{ partial "project-card.html" . }}{{ end }}</ul>
-  <p><a href="{{ "projects/" | relURL }}">All projects</a></p>
 </section>
 {{ end }}
 {{ .Content }}
@@ -33,3 +38,5 @@
   {{ with .link }}<p><a{{ if .primary }} class="button primary"{{ end }} href="{{ .url | relURL }}">{{ .name }}</a></p>{{ end }}
 </section>
 {{ end }}{{ end }}
+</div>
+</div>
