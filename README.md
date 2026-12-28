@@ -134,7 +134,8 @@ Options, under `slides:` in the front matter of a deck or `params.slides` for a 
 `kind = "modules"` is for modules.molnar.ai: every folder in `content/` is a module, `_index.md` its page and front matter, other
 Markdown files its lessons, `exercises/` its exercises. Pictures (Markdown or `figure`) and links to `assets/…` are taken from the
 module's folder, also in lessons; pictures are shrunk to WebP. The home page groups the modules by their first topic, in the order of
-`data/tags.yaml`. `home = ["html", "catalog"]` under `[outputs]` publishes `catalog.json`.
+`data/tags.yaml`. `home = ["html", "catalog"]` under `[outputs]` publishes `catalog.json`. With `chat = true`
+and `"json"` in the same list, the pages get the assistant of chat.molnar.ai, and `index.json` gives it the text of all modules to search.
 
 A course links to a module with a page that has no text, only front matter: `title`, `description`, `weight` and
 `module: docker-desktop` (or `module: unix-command-line/01-overview` for a lesson). Lists link straight to the module, and the

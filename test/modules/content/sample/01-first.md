@@ -7,3 +7,7 @@ weight: 1
 {{< figure src="assets/dot.png" alt="Dot" >}}
 
 [Data](assets/data.csv)
+
+<!--
+# A note of the author
+-->

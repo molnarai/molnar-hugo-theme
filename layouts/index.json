@@ -1,4 +1,4 @@
-{{- /* The whole tutorial as Markdown, for the search of the chat widget (https://chat.molnar.ai).
+{{- /* The whole tutorial, or all modules with their lessons, as Markdown, for the search of the chat widget (https://chat.molnar.ai).
        "headings" gives the id of each heading, in the order of the text. */ -}}
 {{- define "partials/chat-headings.html" -}}
   {{- $list := slice -}}
@@ -9,9 +9,21 @@
   {{- return $list -}}
 {{- end -}}
 {{- $pages := slice -}}
-{{- range slice site.Home | append site.RegularPages.ByWeight -}}
+{{- $modules := eq site.Params.kind "modules" -}}
+{{- $list := slice site.Home -}}
+{{- if $modules }}{{ range site.Home.Sections.ByTitle }}{{ $list = $list | append . | append .RegularPages.ByWeight }}{{ end }}{{ else }}{{ $list = $list | append site.RegularPages.ByWeight }}{{ end -}}
+{{- range $list -}}
   {{- $text := .RawContent -}}
   {{- with site.Params.notebooks_url }}{{ $text = $text | replaceRE "`(?:notebooks/)?([A-Za-z0-9_./-]+\\.ipynb)`" (printf "[`notebooks/$1`](%s/$1)" (strings.TrimSuffix "/" .)) }}{{ end -}}
-  {{- $pages = $pages | append (dict "url" .RelPermalink "title" .Title "headings" (partial "chat-headings.html" .Fragments.Headings) "markdown" $text) -}}
+  {{- $title := .Title }}{{ $headings := partial "chat-headings.html" .Fragments.Headings -}}
+  {{- if $modules -}}
+    {{- /* the title stands in the front matter, not in the text; a lesson names its module.
+         Comments are notes of the author: readers do not see them, and neither does the assistant */ -}}
+    {{- if .IsPage }}{{ $title = printf "%s: %s" .CurrentSection.Title .Title }}{{ end -}}
+    {{- $headings = slice (dict "id" "" "level" 1 "title" $title) | append $headings -}}
+    {{- $text = $text | replaceRE `(?s)<!--.*?-->` "" -}}
+    {{- $text = printf "# %s\n\n%s\n\n%s" $title (.Params.summary | default "") $text -}}
+  {{- end -}}
+  {{- $pages = $pages | append (dict "url" .RelPermalink "title" $title "headings" $headings "markdown" $text) -}}
 {{- end -}}
 {{- dict "version" 1 "title" site.Title "pages" $pages | jsonify -}}

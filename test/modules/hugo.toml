@@ -8,5 +8,6 @@ disableKinds = ["taxonomy", "term", "rss", "sitemap"]
     path = "github.com/molnarai/molnar-hugo-theme"
 [params]
   kind = "modules"
+  chat = true
 [outputs]
-  home = ["html", "catalog"]
+  home = ["html", "catalog", "json"]

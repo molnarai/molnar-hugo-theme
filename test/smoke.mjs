@@ -80,6 +80,8 @@ check("site default org", ["features", "slides/shorthands"].every(p => readFileS
   check("modules: files of the module", (first.match(/src="\/sample\/assets\/dot[^"]*\.webp"/g) ?? []).length === 2 && first.includes('href="/sample/assets/data.csv"') && existsSync(join(work, "modules/sample/assets/data.csv")));
   check("modules: lessons and exercises", sample.indexOf("Second") < sample.indexOf("Exercises") && sample.indexOf("Exercises") < sample.indexOf("Practice") && sample.includes('href="https://c1.example/"'));
   check("modules: next lesson", first.includes('href="/sample/02-second/">Next: Second'));
+  const chat = JSON.parse(page("index.json")).pages, heads = m => (m.replace(/^```[\s\S]*?^```/gm, "").match(/^#{1,6}\s/gm) ?? []).length;
+  check("modules: chat finds modules and lessons", sample.includes("https://chat.molnar.ai/embed.js") && ["/sample/", "/sample/01-first/", "/single/"].every(u => chat.some(p => p.url === u)) && chat.find(p => p.url === "/sample/01-first/").title.startsWith("Sample: ") && chat.every(p => p.headings.length === heads(p.markdown) && !p.markdown.includes("note of the author")), JSON.stringify(chat));
   const catalog = JSON.parse(page("catalog.json")).modules;
   check("modules: catalog", catalog.length === 2 && catalog[0].id === "sample" && catalog[0].used_in[0] === "c1", JSON.stringify(catalog));
 }
