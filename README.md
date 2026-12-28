@@ -45,7 +45,8 @@ tutorials 3:2. Entries without a file show a placeholder.
 The hub uses one typeface in four sizes (`--fs-title`, `--fs-section`, 1rem, `--fs-small`); Syncopate is for the wordmark only. On its
 home page, topics and projects stand beside the panel in wide windows and below it on phones.
 
-`large_title = true` shows the wordmark large at the top of the home page; it shrinks into the bar while scrolling.
+The hub's bar keeps one size on every page, with the menu as tabs beside the wordmark; its footer is a bar that stays at the bottom of
+the window. (`large_title` of v1.4.0 is gone; the setting is ignored.)
 
 ## Organizations
 
