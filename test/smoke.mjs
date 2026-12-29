@@ -117,6 +117,17 @@ check("site default org", ["features", "slides/shorthands"].every(p => readFileS
   files.close();
   const shown = `[...document.querySelectorAll(".learn-list > li")].filter(e => e.offsetParent).map(e => e.dataset.title).join()`, pill = v => `document.querySelector('.drawer button[value="${v}"]').click()`;
   const edge = `Math.round(document.querySelector(".page").getBoundingClientRect().left)`, panel = `Math.round(document.querySelector(".drawer-panel").getBoundingClientRect().left)`;
+  // the home page: whatever the window, the topics' pictures stay between 4:3 and 3:4
+  await tab("hub home", async ({ open, js, s, shot }) => {
+    await open("/hub/");
+    for (const [w, h, columns] of [[390, 844, 1], [768, 1024, 2], [820, 1279, 2], [900, 1000, 4], [1134, 815, 4], [1280, 700, 4], [1280, 1000, 4], [1280, 1100, 2], [1280, 1590, 2], [1200, 1920, 2], [1920, 1005, 4], [820, 1920, 2]]) {
+      await s("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false }); await new Promise(ok => setTimeout(ok, 60));
+      const now = await js(`(() => { const box = q => [...document.querySelectorAll(q)].map(e => e.getBoundingClientRect()); return { columns: new Set(box(".topics > li").map(b => Math.round(b.left))).size,
+        shapes: box(".topics .picture").map(b => b.width / b.height), cut: [...document.querySelectorAll(".topic")].some(e => e.scrollHeight > e.clientHeight + 1) }; })()`);
+      check(`hub home at ${w} x ${h}: ${columns} column(s), pictures between 4:3 and 3:4`, now.columns === columns && now.shapes.length === 4 && now.shapes.every(x => x > .74 && x < 1.345) && !now.cut, JSON.stringify(now));
+      if (h === 1100) await shot("hub-home-2x2");
+    }
+  });
   await tab("learn", async ({ js, open, shot, until }) => {
     await open("/hub/learn/");
     check("learn: tags by type", await js(`[...document.querySelectorAll(".drawer .typed")].map(u => [...u.querySelectorAll("button")].map(b => b.value).join("+")).join()`) === "SQL,data-science+git,C1");

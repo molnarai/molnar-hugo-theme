@@ -63,6 +63,8 @@ the titles of top-level pages. Links to GitHub, LinkedIn,
 ResearchGate, Medium, AWS and the RSS feed get their logo by address (`partials/brand-icon.html`). Its
 home page fills the window with three zones from the front matter of `_index.md`: `hero` (title, text), `work` (the topics: id, title,
 text, and for the opened tile `detail` and `links` with kind, name, url) and `steps` (title with Markdown links, text).
+The topics' pictures stay between 4:3 and 3:4: four in a row in a wide window, 2 x 2 in a taller or narrower one, a list with small
+square pictures on phones.
 
 The hub's bar keeps one size on every page, with the menu as tabs beside the wordmark; its footer is a bar that stays at the bottom of
 the window. (`large_title` of v1.4.0 is gone; the setting is ignored.)

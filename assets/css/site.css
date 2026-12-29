@@ -204,9 +204,11 @@ html:has(.kind-hub) { --km-header-h: 4rem; --footer-h: 2.5rem; scroll-padding: c
 .brand-icon { width: 1em; height: 1em; margin-right: .35em; fill: currentColor; vertical-align: -.125em; }
 [href*="//aws."] > .brand-icon { width: 1.35em; height: 1.35em; vertical-align: -.35em; }   /* a wide logo, small in its square */
 
-/* hub's home page: message, topics and next steps share the height between the bars; the pictures take what is left.
-   Sizes follow the panel (cqi) and the window's height (vh); a small window scrolls instead */
-.kind-hub .home-hub { display: grid; gap: clamp(1.25rem, 4vh, 3rem); padding-block: clamp(1.25rem, 4vh, 2.5rem); container-type: inline-size; }
+/* hub's home page: message, topics and next steps share the height between the bars; the pictures take what is left,
+   in a shape between 4:3 and 3:4. Sizes follow the panel (cqi) and the window's height (vh); a small window scrolls instead.
+   Topics: one column on phones; else 2 x 2, pictures beside the text, or above it in a very tall window; four in a row in a wide
+   window, unless it is so tall that the pictures would be narrower than 3:4 */
+.kind-hub .home-hub { display: grid; grid-template-rows: auto 1fr auto; gap: clamp(1.25rem, 4vh, 3rem); padding-block: clamp(1.25rem, 4vh, 2.5rem); container-type: inline-size; }
 .home-hub > * { max-width: none; min-width: 0; }
 .kind-hub .home-hub .hero { display: grid; gap: 1rem 2.5rem; align-items: center; padding: 0; }
 .kind-hub .home-hub .hero h1 { max-width: none; margin: 0; font-size: clamp(1.75rem, min(4.4cqi, 8vh), 3.5rem); line-height: 1.15; }
@@ -216,9 +218,12 @@ html:has(.kind-hub) { --km-header-h: 4rem; --footer-h: 2.5rem; scroll-padding: c
 .topics { display: grid; flex: 1; gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .topics li { display: grid; }
 .topic, .topic-detail, .steps li { border-radius: 8px; background: var(--km-card); color: var(--km-text); box-shadow: 0 2px 6px var(--km-edge-shadow); }
-.topic { display: grid; grid-template: auto 1fr / 6rem minmax(0, 1fr); gap: 0 1rem; overflow: hidden; text-decoration: none; transition: transform .2s; }
+.topic { display: grid; grid-template: 1fr auto auto 1fr / auto minmax(0, 1fr); gap: 0 1rem; overflow: hidden; text-decoration: none; transition: transform .2s; }
 .topic:hover, .steps li:hover { transform: translateY(-2px); }
-.topic .picture { grid-row: 1 / 3; width: 100%; height: 100%; aspect-ratio: auto; }
+.topics { --pic: 5.75rem; }   /* the width of a picture */
+.topic .picture { grid-row: 1 / 5; width: var(--pic); height: var(--pic); aspect-ratio: auto; margin: .75rem 0 .75rem .75rem; border-radius: 4px; }
+.topic h3 { grid-row: 2; }
+.topic p { grid-row: 3; }
 .kind-hub main .topic h3 { margin: .75rem .75rem .2rem 0; }
 .topic p { margin: 0 .75rem .75rem 0; color: var(--km-pill-text); font-size: var(--fs-small); line-height: 1.45; }
 .topic-detail { position: relative; display: none; flex: 1; gap: 1rem 2rem; overflow: hidden; }
@@ -244,9 +249,6 @@ html:has(.kind-hub) { --km-header-h: 4rem; --footer-h: 2.5rem; scroll-padding: c
 .steps li + li::before { content: ""; position: absolute; top: -1.65rem; left: calc(50% - .65rem); width: 1.3rem; height: 1.3rem; background: var(--arc-text); transform: rotate(90deg);
   clip-path: polygon(0 42%, 62% 42%, 62% 12%, 100% 50%, 62% 88%, 62% 58%, 0 58%); }
 .steps li:last-child, .steps li:last-child a { background: var(--km-accent); color: var(--km-on-accent); }
-@container (min-width: 34rem) {
-  .topics { grid-template-columns: 1fr 1fr; }
-}
 @container (min-width: 44rem) {
   .home-hub .hero { grid-template-columns: 2fr 1fr; }
   .steps ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem; }
@@ -256,15 +258,27 @@ html:has(.kind-hub) { --km-header-h: 4rem; --footer-h: 2.5rem; scroll-padding: c
   .topic-detail > .picture { height: 0; min-height: 100%; }
   .topic-detail > div:not(.picture) { padding: 1.25rem 1.25rem 1.25rem 0; }
 }
-@container (min-width: 52rem) {
-  .topics { grid-template: minmax(7rem, 1fr) auto auto / repeat(4, minmax(0, 1fr)); row-gap: 0; }
-  .topics li, .topic { display: grid; grid-row: span 3; grid-template: subgrid / minmax(0, 1fr); gap: 0; }   /* pictures and titles line up */
-  .topic .picture { grid-row: 1; height: 0; min-height: 100%; }
-  .kind-hub main .topic h3 { margin: .75rem .9rem .2rem; }
-  .topic p { margin: 0 .9rem .9rem; }
+/* 2 x 2, pictures beside the text */
+@media (min-width: 48rem) {
+  .topics { --pic: clamp(9rem, 50vh - 21rem, 12.5rem); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .topic { align-self: center; height: 100%; min-height: min-content; max-height: calc(var(--pic) * 4 / 3); }
+  .topic .picture { height: 0; min-height: max(100%, var(--pic) * .75); margin: 0; border-radius: 0; }
+}
+@media (min-width: 56rem) { .topics { --pic: clamp(13rem, 50vh - 19rem, min(22rem, 32cqi)); } }
+/* pictures above the text, with the titles of a row in line: 2 x 2 in a very tall window, four in a row in a wide one */
+@media (min-width: 48rem) and (max-width: 55.99rem) and (min-height: 80rem), (min-width: 56rem) and (max-width: 66rem) and (min-height: 86rem), (min-width: 66rem) and (min-height: 100rem), (min-width: 56rem) and (max-height: 63rem) {
+  .topics { --pic: calc((100cqi - 1rem) / 2); grid-template-rows: 1fr auto auto 1fr auto auto; row-gap: 0; max-height: calc(var(--pic) * 8 / 3 + 11rem); }
+  .topics li, .topic { display: grid; grid-row: span 3; grid-template: subgrid / minmax(0, 1fr); gap: 0; max-height: none; }
+  .topics li:nth-child(n + 3) { margin-top: 1rem; }
+  .topic .picture { grid-row: 1; width: 100%; height: 0; min-height: max(100%, var(--pic) * .75); }
+  .kind-hub main .topic h3 { grid-row: 2; margin: .75rem .9rem .2rem; }
+  .topic p { grid-row: 3; margin: 0 .9rem .9rem; }
+}
+@media (min-width: 56rem) and (max-height: 63rem) {
+  .topics { --pic: calc((100cqi - 3rem) / 4); grid-template: 1fr auto auto / repeat(4, minmax(0, 1fr)); max-height: calc(var(--pic) * 4 / 3 + 6.5rem); }
+  .topics li:nth-child(n + 3) { margin-top: 0; }
 }
 @media (min-width: 60.01rem) {
-  .kind-hub .home-hub { grid-template-rows: auto 1fr auto; }
   .topics-zone, .topic-detail { scroll-margin-top: 100vh; }   /* opening and closing leave the page at its top */
 }
 ::view-transition-group(topic), ::view-transition-group(topic-picture) { animation-duration: .4s; }
